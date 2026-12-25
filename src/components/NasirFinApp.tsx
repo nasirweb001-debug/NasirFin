@@ -843,13 +843,6 @@ export default function NasirFinApp() {
             );
           })}
               {/* Floating Bottom Pill Navigation */}
-      <nav className="fin-bottom-nav">
-        <button onClick={() => setTab("home")} className={tab === "home" ? "active" : ""}>Home</button>
-        <button onClick={() => setTab("loans")} className={tab === "loans" ? "active" : ""}>Loans</button>
-        <button onClick={() => setTab("closed")} className={tab === "closed" ? "active" : ""}>Closed</button>
-        <button onClick={() => setTab("excel")} className={tab === "excel" ? "active" : ""}>Excel</button>
-        <a href="/udhar">Udhar</a>
-      </nav>
     </div>
       </nav>
 
@@ -879,6 +872,14 @@ export default function NasirFinApp() {
         onToggleStatus={handleLoanStatus}
         onDelete={handleDeleteLoan}
       />
+    
+      <nav className="fin-bottom-nav">
+        <button type="button" onClick={() => setTab("home")} className={tab === "home" ? "active" : ""}>Home</button>
+        <button type="button" onClick={() => setTab("loans")} className={tab === "loans" ? "active" : ""}>Loans</button>
+        <button type="button" onClick={() => setTab("closed")} className={tab === "closed" ? "active" : ""}>Closed</button>
+        <button type="button" onClick={() => setTab("excel")} className={tab === "excel" ? "active" : ""}>Excel</button>
+        <a href="/udhar">Udhar</a>
+      </nav>
     </div>
   );
 }
