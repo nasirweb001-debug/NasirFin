@@ -383,7 +383,7 @@ export default function NasirFinApp() {
         {tab === "home" && (
           <div className="space-y-5">
             {/* Matte Obsidian Hero Balance Card */}
-            <section className="fin-hero rounded-[28px] p-6 sm:p-7 text-white">
+            <section className="fin-hero rounded-[28px] p-6 sm:p-7 text-slate-900">
               <div className="flex items-start justify-between gap-4">
                 <div>
                   <p className="text-[11px] font-medium uppercase tracking-widest text-slate-500">
@@ -671,7 +671,7 @@ export default function NasirFinApp() {
         {/* ── CLOSED TAB ─────────────────────────────────────────────────── */}
         {tab === "closed" && (
           <div className="space-y-4">
-            <div className="fin-hero rounded-[28px] p-6 text-white flex items-center justify-between">
+            <div className="fin-hero rounded-[28px] p-6 text-slate-900 flex items-center justify-between">
               <div>
                 <p className="text-[11px] font-medium uppercase tracking-widest text-slate-500">
                   {t.closedTotal}
