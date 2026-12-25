@@ -118,7 +118,7 @@ export default function NewLoanModal({ open, lang, onClose, onCreated }: Props) 
                 value={lender}
                 onChange={(e) => setLender(e.target.value)}
                 placeholder="Slice / KreditBee"
-                className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-900/15"
+                className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-900/15"
               />
             </div>
           </div>
@@ -134,7 +134,7 @@ export default function NewLoanModal({ open, lang, onClose, onCreated }: Props) 
                 value={emiAmount}
                 onChange={(e) => setEmiAmount(e.target.value)}
                 placeholder="3612"
-                className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-900/15"
+                className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-900/15"
               />
             </div>
             <div>
@@ -146,7 +146,7 @@ export default function NewLoanModal({ open, lang, onClose, onCreated }: Props) 
                 max="240"
                 value={installments}
                 onChange={(e) => setInstallments(e.target.value)}
-                className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/15"
+                className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/15"
               />
             </div>
           </div>
@@ -159,7 +159,7 @@ export default function NewLoanModal({ open, lang, onClose, onCreated }: Props) 
                 type="date"
                 value={firstDueDate}
                 onChange={(e) => setFirstDueDate(e.target.value)}
-                className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/15"
+                className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/15"
               />
             </div>
             <div>
@@ -170,7 +170,7 @@ export default function NewLoanModal({ open, lang, onClose, onCreated }: Props) 
                 max={installments}
                 value={alreadyPaid}
                 onChange={(e) => setAlreadyPaid(e.target.value)}
-                className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/15"
+                className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/15"
               />
             </div>
           </div>

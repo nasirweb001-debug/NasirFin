@@ -91,7 +91,6 @@ export default function PartPaymentModal({ item, onClose, onSaved }: Props) {
           </button>
         </div>
 
-        {/* Summary pill */}
         <div className="grid grid-cols-3 gap-2 rounded-2xl bg-slate-900/5 border border-slate-900/10 p-3 text-center mb-4">
           <div>
             <div className="text-[11px] text-slate-500">Total</div>
