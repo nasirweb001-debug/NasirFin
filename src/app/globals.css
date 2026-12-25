@@ -109,3 +109,57 @@ header, .fin-nav-top {
 .fin-card .divide-y {
   border: none !important;
 }
+
+/* === REAL FINTECH POLISH (REMOVE AI LOOK) === */
+html, body, button, input, select, textarea, h1, h2, h3, p, span, a {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", system-ui, sans-serif !important;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Crisp money numbers alignment */
+.tabular, [class*="font-bold"], [class*="font-semibold"] {
+  font-variant-numeric: tabular-nums !important;
+  letter-spacing: -0.015em;
+}
+
+/* Remove harsh navy/black buttons (e.g. Save Udhar, NF logo) */
+button[class*="bg-[#0b1120]"],
+div[class*="bg-[#0b1120]"],
+.bg-slate-900 {
+  background: linear-gradient(180deg, #5A2F1F 0%, #3D271A 100%) !important;
+  color: #FFFAF2 !important;
+}
+
+/* Soften loud rose/pink/red badges into warm muted Redwood */
+.text-rose-600, .text-rose-700, .text-red-600, .text-red-500 {
+  color: #8E3B2B !important;
+}
+.bg-rose-50, .bg-rose-100, .bg-red-50, .bg-red-100 {
+  background-color: #EFE5DE !important;
+  color: #5A2F1F !important;
+  border: 1px solid #DFCFC4 !important;
+}
+
+/* Subtle luxury shadows instead of thick boxy borders */
+.fin-hero, .fin-card {
+  border: 1px solid rgba(206, 197, 187, 0.55) !important;
+  box-shadow: 0 8px 24px -10px rgba(61, 39, 26, 0.09) !important;
+}
+
+/* Cleaner bottom pill nav */
+.fin-bottom-nav {
+  background: rgba(255, 250, 242, 0.96) !important;
+  border: 1px solid rgba(206, 197, 187, 0.7) !important;
+  box-shadow: 0 12px 32px -8px rgba(61, 39, 26, 0.18) !important;
+  padding: 5px 6px !important;
+}
+.fin-bottom-nav button, .fin-bottom-nav a {
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  padding: 9px 16px !important;
+  letter-spacing: 0;
+}
+.fin-bottom-nav .active {
+  background: #5A2F1F !important;
+  color: #FFFAF2 !important;
+}
