@@ -874,11 +874,26 @@ export default function NasirFinApp() {
       />
     
       <nav className="fin-bottom-nav">
-        <button type="button" onClick={() => setTab("home")} className={tab === "home" ? "active" : ""}>Home</button>
-        <button type="button" onClick={() => setTab("loans")} className={tab === "loans" ? "active" : ""}>Loans</button>
-        <button type="button" onClick={() => setTab("closed")} className={tab === "closed" ? "active" : ""}>Closed</button>
-        <button type="button" onClick={() => setTab("excel")} className={tab === "excel" ? "active" : ""}>Excel</button>
-        <a href="/udhar">Udhar</a>
+        <button type="button" onClick={() => setTab("home")} className={`flex flex-col items-center gap-0.5 px-3 py-1.5 ${tab === "home" ? "active" : ""}`}>
+          <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          <span>Home</span>
+        </button>
+        <button type="button" onClick={() => setTab("loans")} className={`flex flex-col items-center gap-0.5 px-3 py-1.5 ${tab === "loans" ? "active" : ""}`}>
+          <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>
+          <span>Loans</span>
+        </button>
+        <button type="button" onClick={() => setTab("closed")} className={`flex flex-col items-center gap-0.5 px-3 py-1.5 ${tab === "closed" ? "active" : ""}`}>
+          <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+          <span>Closed</span>
+        </button>
+        <button type="button" onClick={() => setTab("excel")} className={`flex flex-col items-center gap-0.5 px-3 py-1.5 ${tab === "excel" ? "active" : ""}`}>
+          <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/><path d="M9 3v18"/></svg>
+          <span>Excel</span>
+        </button>
+        <a href="/udhar" className="flex flex-col items-center gap-0.5 px-3 py-1.5">
+          <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M19 5c-1.5 0-2.8 1.4-3 2-3.5-1.5-11-.3-11 5 0 1.8 0 3 2 4.5V20h4v-2h3v2h4v-4c1-.5 1.7-1 2-2h2v-4h-2c0-1-.5-1.5-1-2"/><path d="M2 9.1C2.6 10.6 4.2 11 5.5 11"/></svg>
+          <span>Udhar</span>
+        </a>
       </nav>
     </div>
   );
