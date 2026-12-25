@@ -220,3 +220,39 @@ header nav { display: none !important; }
   color: #5A2F1F !important;
   border: 1px solid rgba(90, 47, 31, 0.2) !important;
 }
+
+/* Strong 3-Color Contrast: Taupe BG + Eggshell Cards + Redwood/Cocoa Accents */
+body {
+  background: linear-gradient(160deg, #E6DED5 0%, #D9CFC4 50%, #CEC5BB 100%) !important;
+  background-attachment: fixed !important;
+}
+
+.fin-hero,
+.fin-card {
+  background: #FFFAF2 !important;
+  border: 1.5px solid #CEC5BB !important;
+  box-shadow: 0 14px 34px -16px rgba(61, 39, 26, 0.22), inset 0 1px 0 #FFFFFF !important;
+}
+
+/* Inner 3-col stat boxes in soft Taupe so they pop inside Hero */
+.fin-hero .grid-cols-3 > div {
+  background: #EFE9E1 !important;
+  border: 1px solid #CEC5BB !important;
+}
+
+/* Overdue individual pill cards in soft warm cream */
+.fin-card .divide-y > * {
+  background: #F6F1EA !important;
+  border: 1px solid #D8CFC5 !important;
+  border-radius: 18px !important;
+  padding: 12px 14px !important;
+  margin-bottom: 10px !important;
+}
+
+/* Ensure bottom nav stays clearly visible on top of everything */
+.fin-bottom-nav {
+  background: #FFFAF2 !important;
+  border: 1.5px solid #BFAEA0 !important;
+  box-shadow: 0 20px 40px -10px rgba(61, 39, 26, 0.35) !important;
+  z-index: 9999 !important;
+}
