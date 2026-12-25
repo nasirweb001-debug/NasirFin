@@ -41,3 +41,38 @@ body {
   border: 1px solid rgba(255, 255, 255, 0.95) !important;
   box-shadow: 0 6px 16px -8px rgba(15, 23, 42, 0.12) !important;
 }
+
+/* Override NasirFin custom classes with real Apple 3D Liquid Glass */
+.fin-hero,
+.fin-card,
+.fin-panel,
+.fin-section,
+.fin-box {
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.82), rgba(255, 255, 255, 0.56)) !important;
+  backdrop-filter: blur(28px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(180%) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.96) !important;
+  color: #0b1120 !important;
+  box-shadow:
+    0 20px 44px -18px rgba(15, 23, 42, 0.16),
+    0 4px 12px -4px rgba(15, 23, 42, 0.06),
+    inset 0 1.5px 0 0 rgba(255, 255, 255, 1) !important;
+}
+
+.fin-nav-top {
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.62)) !important;
+  backdrop-filter: blur(24px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(180%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.95) !important;
+  box-shadow:
+    0 12px 28px -12px rgba(15, 23, 42, 0.14),
+    inset 0 1px 0 0 rgba(255, 255, 255, 1) !important;
+}
+
+.fin-pill {
+  background: rgba(255, 255, 255, 0.78) !important;
+  backdrop-filter: blur(16px) !important;
+  -webkit-backdrop-filter: blur(16px) !important;
+  border: 1px solid rgba(255, 255, 255, 0.95) !important;
+  box-shadow: 0 4px 12px -4px rgba(15, 23, 42, 0.1) !important;
+}
