@@ -1,84 +1,138 @@
 "use client";
 
-import { useState } from "react";
-import { X } from "lucide-react";
+import { useState, useEffect } from "react";
+import { X, Trash2 } from "lucide-react";
+
+export interface EditableUdhar {
+  id: string;
+  type: "lena" | "dena";
+  person_name: string;
+  amount: number;
+  due_date?: string | null;
+  phone?: string | null;
+  notes?: string | null;
+}
 
 interface Props {
   open: boolean;
   onClose: () => void;
-  onCreated: () => void;
+  onSaved: () => void;
+  editItem?: EditableUdhar | null;
 }
 
-export default function NewUdharModal({ open, onClose, onCreated }: Props) {
-  const [personName, setPersonName] = useState("");
-  const [phone, setPhone] = useState("");
+export default function NewUdharModal({ open, onClose, onSaved, editItem }: Props) {
   const [type, setType] = useState<"lena" | "dena">("lena");
+  const [personName, setPersonName] = useState("");
   const [amount, setAmount] = useState("");
   const [dueDate, setDueDate] = useState("");
+  const [phone, setPhone] = useState("");
   const [notes, setNotes] = useState("");
   const [saving, setSaving] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState("");
+
+  useEffect(() => {
+    if (editItem) {
+      setType(editItem.type === "dena" ? "dena" : "lena");
+      setPersonName(editItem.person_name || "");
+      setAmount(String(editItem.amount ?? ""));
+      setDueDate(editItem.due_date ? String(editItem.due_date).slice(0, 10) : "");
+      setPhone(editItem.phone || "");
+      setNotes(editItem.notes || "");
+    } else {
+      setType("lena");
+      setPersonName("");
+      setAmount("");
+      setDueDate("");
+      setPhone("");
+      setNotes("");
+    }
+    setError("");
+  }, [editItem, open]);
 
   if (!open) return null;
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (!personName.trim() || !amount || Number(amount) <= 0) {
+      setError("Naam aur sahi amount dalein.");
+      return;
+    }
+
     setSaving(true);
     setError("");
     try {
+      const payload = {
+        ...(editItem ? { id: editItem.id } : {}),
+        type,
+        person_name: personName.trim(),
+        amount: Number(amount),
+        due_date: dueDate || null,
+        phone: phone.trim() || null,
+        notes: notes.trim() || null,
+      };
+
       const res = await fetch("/api/udhar", {
-        method: "POST",
+        method: editItem ? "PATCH" : "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          person_name: personName,
-          phone: phone || null,
-          type,
-          amount: Number(amount),
-          due_date: dueDate || null,
-          notes: notes || null,
-        }),
+        body: JSON.stringify(payload),
       });
+
       const data = await res.json();
-      if (!res.ok) {
-        setError(data.error || "Save nahi ho saka");
-        return;
-      }
-      setPersonName("");
-      setPhone("");
-      setAmount("");
-      setDueDate("");
-      setNotes("");
-      onCreated();
+      if (!res.ok) throw new Error(data.error || "Save nahi ho saka");
+
+      onSaved();
       onClose();
-    } catch {
-      setError("Network error");
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Error aa gaya");
     } finally {
       setSaving(false);
     }
   }
 
+  async function handleDelete() {
+    if (!editItem) return;
+    setDeleting(true);
+    setError("");
+    try {
+      const res = await fetch(`/api/udhar?id=${editItem.id}`, {
+        method: "DELETE",
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Delete nahi ho saka");
+      onSaved();
+      onClose();
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Delete error");
+    } finally {
+      setDeleting(false);
+    }
+  }
+
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-900/35 backdrop-blur-md p-3">
-      <div className="w-full max-w-md rounded-3xl border border-white/80 bg-white/92 backdrop-blur-2xl p-5 sm:p-6 max-h-[90dvh] overflow-y-auto shadow-2xl text-slate-900">
-        <div className="flex items-center justify-between mb-4">
-          <h2 className="text-lg font-bold text-slate-900">Naya Udhar</h2>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/35 backdrop-blur-md p-4">
+      <div className="w-full max-w-md rounded-3xl bg-white/90 backdrop-blur-xl border border-white/80 shadow-2xl p-6 text-slate-900">
+        <div className="flex items-center justify-between mb-5">
+          <h2 className="text-lg font-bold tracking-tight text-slate-900">
+            {editItem ? "Edit Udhar" : "Naya Udhar"}
+          </h2>
           <button
             type="button"
             onClick={onClose}
-            className="h-9 w-9 rounded-full bg-slate-900/5 border border-slate-900/10 flex items-center justify-center text-slate-700 hover:bg-slate-900/10 transition"
+            className="h-8 w-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 transition"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-3.5">
-          <div className="grid grid-cols-2 gap-2 p-1 rounded-2xl bg-slate-100">
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div className="grid grid-cols-2 gap-1.5 rounded-full bg-slate-100 p-1">
             <button
               type="button"
               onClick={() => setType("lena")}
-              className={`py-2 rounded-xl text-xs font-bold transition ${
+              className={`rounded-full py-2 text-xs font-semibold transition ${
                 type === "lena"
-                  ? "bg-emerald-600 text-white shadow"
+                  ? "bg-white text-emerald-700 shadow-sm"
                   : "text-slate-600 hover:text-slate-900"
               }`}
             >
@@ -87,9 +141,9 @@ export default function NewUdharModal({ open, onClose, onCreated }: Props) {
             <button
               type="button"
               onClick={() => setType("dena")}
-              className={`py-2 rounded-xl text-xs font-bold transition ${
+              className={`rounded-full py-2 text-xs font-semibold transition ${
                 type === "dena"
-                  ? "bg-rose-600 text-white shadow"
+                  ? "bg-rose-600 text-white shadow-sm"
                   : "text-slate-600 hover:text-slate-900"
               }`}
             >
@@ -98,78 +152,99 @@ export default function NewUdharModal({ open, onClose, onCreated }: Props) {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">Person Name</label>
+            <label className="block text-xs font-semibold text-slate-700 mb-1">
+              Person Name
+            </label>
             <input
-              required
+              type="text"
               value={personName}
               onChange={(e) => setPersonName(e.target.value)}
-              placeholder="e.g. Rahul Bhai"
-              className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-900/15"
+              placeholder="e.g. Ketan bhai"
+              className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:outline-none"
+              required
             />
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Amount (₹)</label>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">
+                Amount (₹)
+              </label>
               <input
-                required
                 type="number"
-                step="0.01"
-                min="1"
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}
-                placeholder="5000"
-                className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-900/15"
+                placeholder="20000"
+                className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:outline-none"
+                required
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Due Date (optional)</label>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">
+                Due Date (optional)
+              </label>
               <input
                 type="date"
                 value={dueDate}
                 onChange={(e) => setDueDate(e.target.value)}
-                className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/15"
+                className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-slate-900 focus:outline-none"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">Phone / WhatsApp (optional)</label>
+            <label className="block text-xs font-semibold text-slate-700 mb-1">
+              Phone / WhatsApp (optional)
+            </label>
             <input
               type="tel"
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
-              placeholder="9876543210"
-              className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-900/15"
+              placeholder="9429014688"
+              className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:outline-none"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">Notes (optional)</label>
+            <label className="block text-xs font-semibold text-slate-700 mb-1">
+              Notes (optional)
+            </label>
             <input
+              type="text"
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              placeholder="Kis kaam ke liye..."
-              className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-900/15"
+              placeholder="Advance for EMI Payment"
+              className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:outline-none"
             />
           </div>
 
-          {error && <p className="text-xs font-semibold text-rose-600">{error}</p>}
+          {error && <p className="text-xs font-medium text-rose-600">{error}</p>}
 
-          <div className="flex gap-2 pt-2">
+          <div className="flex items-center gap-2.5 pt-2">
+            {editItem && (
+              <button
+                type="button"
+                onClick={handleDelete}
+                disabled={deleting}
+                className="inline-flex items-center justify-center rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm font-semibold text-rose-600 hover:bg-rose-100 disabled:opacity-50 transition"
+                title="Delete entry"
+              >
+                <Trash2 className="h-4 w-4" />
+              </button>
+            )}
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 rounded-2xl border border-slate-200 bg-white py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition"
+              className="flex-1 rounded-xl border border-slate-200 bg-white py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="flex-1 rounded-2xl bg-slate-900 py-2.5 text-sm font-semibold text-white shadow hover:bg-slate-800 disabled:opacity-60 transition"
+              className="flex-1 rounded-xl bg-[#0b1120] py-2.5 text-sm font-semibold text-white hover:bg-slate-800 disabled:opacity-50 transition"
             >
-              {saving ? "..." : "Save Udhar"}
+              {saving ? "Saving..." : editItem ? "Update Udhar" : "Save Udhar"}
             </button>
           </div>
         </form>
