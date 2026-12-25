@@ -163,3 +163,72 @@ div[class*="bg-[#0b1120]"],
   background: #5A2F1F !important;
   color: #FFFAF2 !important;
 }
+
+/* === FINAL HUMAN-CRAFTED LUXURY POLISH === */
+
+/* 1. Tighter, sharper headings & money figures */
+h1, h2, h3 {
+  letter-spacing: -0.025em !important;
+  color: #2B1A10 !important;
+}
+.fin-hero .tabular,
+[class*="text-3xl"],
+[class*="text-4xl"] {
+  letter-spacing: -0.03em !important;
+  font-weight: 700 !important;
+}
+
+/* 2. Remove pale blue tint from "5 Active" & inactive forecast bars */
+.fin-hero span[class*="bg-blue"],
+.fin-hero span[class*="bg-slate"],
+.bg-slate-100,
+.bg-slate-200 {
+  background-color: #EAE2D8 !important;
+  color: #3D271A !important;
+}
+
+/* 3. Clean hairline borders instead of heavy boxy shadows */
+.fin-hero,
+.fin-card {
+  border: 1px solid #E5DCD2 !important;
+  box-shadow: 0 4px 16px -6px rgba(43, 26, 16, 0.06) !important;
+  border-radius: 22px !important;
+}
+
+/* 4. Tighter, native-app Overdue rows */
+.fin-card .divide-y > * {
+  background: transparent !important;
+  border: none !important;
+  border-bottom: 1px solid #ECE4DA !important;
+  border-radius: 0 !important;
+  padding: 12px 2px !important;
+  margin-bottom: 0 !important;
+  box-shadow: none !important;
+}
+.fin-card .divide-y > *:last-child {
+  border-bottom: none !important;
+}
+
+/* 5. Sleek iOS-style floating bottom bar */
+.fin-bottom-nav {
+  background: rgba(255, 250, 242, 0.92) !important;
+  backdrop-filter: blur(22px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(180%) !important;
+  border: 1px solid #DFD5CA !important;
+  box-shadow: 0 10px 28px -8px rgba(43, 26, 16, 0.16) !important;
+  padding: 5px !important;
+  gap: 2px !important;
+}
+.fin-bottom-nav button,
+.fin-bottom-nav a {
+  padding: 8px 15px !important;
+  font-size: 11.5px !important;
+  font-weight: 600 !important;
+  color: #7A6B5D !important;
+  transition: all 0.15s ease !important;
+}
+.fin-bottom-nav .active {
+  background: #3D271A !important;
+  color: #FFFAF2 !important;
+  box-shadow: 0 4px 10px -3px rgba(61, 39, 26, 0.35) !important;
+}
