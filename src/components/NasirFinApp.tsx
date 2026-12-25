@@ -349,7 +349,8 @@ export default function NasirFinApp() {
                 {label}
               </button>
             ))}
-          </nav>
+            <a href="/udhar" className="px-4 py-1.5 rounded-full text-xs font-semibold text-slate-500 hover:text-slate-900 transition">Udhar</a>
+        </nav>
 
           <div className="flex items-center gap-2">
             <button
