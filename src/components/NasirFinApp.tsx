@@ -323,7 +323,7 @@ export default function NasirFinApp() {
             </div>
             <div className="leading-tight">
               <h1 className="text-[15px] font-bold tracking-tight text-[#0b1120]">{t.appName}</h1>
-              <p className="text-[10px] font-medium text-slate-400">EMI Ledger</p>
+              <p className="text-[10px] font-medium text-slate-500">EMI Ledger</p>
             </div>
           </div>
 
@@ -386,22 +386,22 @@ export default function NasirFinApp() {
             <section className="fin-hero rounded-[28px] p-6 sm:p-7 text-white">
               <div className="flex items-start justify-between gap-4">
                 <div>
-                  <p className="text-[11px] font-medium uppercase tracking-widest text-slate-400">
+                  <p className="text-[11px] font-medium uppercase tracking-widest text-slate-500">
                     Total Active Debt
                   </p>
                   <p className="tabular mt-1.5 text-3xl sm:text-4xl font-bold tracking-tight">
                     {formatINR(portfolioStats.remaining)}
                   </p>
                 </div>
-                <span className="rounded-full bg-white/10 px-3 py-1 text-[11px] font-semibold text-slate-200">
+                <span className="rounded-full bg-slate-100 px-3 py-1 text-[11px] font-semibold text-slate-200">
                   {activeLoans.length} Active
                 </span>
               </div>
 
               <div className="mt-5">
-                <div className="flex items-center justify-between text-[11px] text-slate-400 mb-2">
+                <div className="flex items-center justify-between text-[11px] text-slate-500 mb-2">
                   <span>{formatINR(portfolioStats.paid)} paid</span>
-                  <span className="tabular font-semibold text-emerald-300">{portfolioStats.pct}% cleared</span>
+                  <span className="tabular font-semibold text-emerald-700">{portfolioStats.pct}% cleared</span>
                 </div>
                 <div className="h-1.5 w-full rounded-full bg-white/12 overflow-hidden">
                   <div
@@ -411,20 +411,20 @@ export default function NasirFinApp() {
                 </div>
               </div>
 
-              <div className="mt-6 pt-4 border-t border-white/10 grid grid-cols-3 gap-3">
+              <div className="mt-6 pt-4 border-t border-slate-200 grid grid-cols-3 gap-3">
                 <div>
-                  <p className="text-[10px] uppercase tracking-wider text-slate-400">{t.thisMonth}</p>
+                  <p className="text-[10px] uppercase tracking-wider text-slate-500">{t.thisMonth}</p>
                   <p className="tabular mt-0.5 text-sm sm:text-base font-semibold">{formatINR(monthStats.payable)}</p>
                 </div>
                 <div>
-                  <p className="text-[10px] uppercase tracking-wider text-slate-400">{t.paid}</p>
-                  <p className="tabular mt-0.5 text-sm sm:text-base font-semibold text-emerald-300">
+                  <p className="text-[10px] uppercase tracking-wider text-slate-500">{t.paid}</p>
+                  <p className="tabular mt-0.5 text-sm sm:text-base font-semibold text-emerald-700">
                     {formatINR(monthStats.paid)}
                   </p>
                 </div>
                 <div>
-                  <p className="text-[10px] uppercase tracking-wider text-slate-400">{t.pending}</p>
-                  <p className="tabular mt-0.5 text-sm sm:text-base font-semibold text-amber-300">
+                  <p className="text-[10px] uppercase tracking-wider text-slate-500">{t.pending}</p>
+                  <p className="tabular mt-0.5 text-sm sm:text-base font-semibold text-amber-700">
                     {formatINR(monthStats.pending)}
                   </p>
                 </div>
@@ -503,7 +503,7 @@ export default function NasirFinApp() {
                     />
                     <span
                       className={`text-[10px] font-semibold ${
-                        m.isCurrent ? "text-[#0b1120]" : "text-slate-400"
+                        m.isCurrent ? "text-[#0b1120]" : "text-slate-500"
                       }`}
                     >
                       {m.label}
@@ -519,7 +519,7 @@ export default function NasirFinApp() {
                 <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500">
                   {selectedMonth ? formatMonthLabel(selectedMonth) : t.dueListTitle}
                 </h2>
-                <span className="tabular text-xs font-semibold text-slate-400">
+                <span className="tabular text-xs font-semibold text-slate-500">
                   {monthInstallments.length} EMIs
                 </span>
               </div>
@@ -530,7 +530,7 @@ export default function NasirFinApp() {
                   <div className="skeleton h-10 rounded-xl" />
                 </div>
               ) : monthInstallments.length === 0 ? (
-                <p className="px-5 py-8 text-center text-sm text-slate-400">{t.noDueThisMonth}</p>
+                <p className="px-5 py-8 text-center text-sm text-slate-500">{t.noDueThisMonth}</p>
               ) : (
                 <div className="divide-y divide-slate-100">
                   {monthInstallments.map((emi) => (
@@ -646,11 +646,11 @@ export default function NasirFinApp() {
                             <p className="tabular text-base font-bold text-[#0b1120]">
                               {formatINR(loan.pending_amount)}
                             </p>
-                            <p className="tabular text-[11px] font-medium text-slate-400">
+                            <p className="tabular text-[11px] font-medium text-slate-500">
                               {loan.paid_count}/{loan.logged_installments} paid
                             </p>
                           </div>
-                          <ChevronRight className="h-4 w-4 text-slate-300" />
+                          <ChevronRight className="h-4 w-4 text-slate-600" />
                         </div>
                       </div>
 
@@ -673,20 +673,20 @@ export default function NasirFinApp() {
           <div className="space-y-4">
             <div className="fin-hero rounded-[28px] p-6 text-white flex items-center justify-between">
               <div>
-                <p className="text-[11px] font-medium uppercase tracking-widest text-slate-400">
+                <p className="text-[11px] font-medium uppercase tracking-widest text-slate-500">
                   {t.closedTotal}
                 </p>
                 <p className="tabular mt-1 text-3xl font-bold tracking-tight">
                   {formatINR(closedTotalAmount)}
                 </p>
               </div>
-              <div className="h-12 w-12 rounded-2xl bg-white/10 text-emerald-300 flex items-center justify-center">
+              <div className="h-12 w-12 rounded-2xl bg-slate-100 text-emerald-700 flex items-center justify-center">
                 <CheckCircle2 className="h-6 w-6" />
               </div>
             </div>
 
             {closedLoans.length === 0 ? (
-              <div className="fin-card rounded-2xl p-10 text-center text-sm text-slate-400">
+              <div className="fin-card rounded-2xl p-10 text-center text-sm text-slate-500">
                 {t.noClosedLoans}
               </div>
             ) : (
@@ -713,7 +713,7 @@ export default function NasirFinApp() {
                       <span className="tabular font-bold text-[#0b1120] text-sm">
                         {formatINR(loan.total_amount)}
                       </span>
-                      <ChevronRight className="h-4 w-4 text-slate-300" />
+                      <ChevronRight className="h-4 w-4 text-slate-600" />
                     </div>
                   </button>
                 ))}
@@ -834,7 +834,7 @@ export default function NasirFinApp() {
                 type="button"
                 onClick={() => setTab(k)}
                 className={`flex flex-col items-center gap-1 rounded-2xl py-1.5 text-[10px] font-semibold transition ${
-                  active ? "text-[#0b1120] bg-slate-100" : "text-slate-400"
+                  active ? "text-[#0b1120] bg-slate-100" : "text-slate-500"
                 }`}
               >
                 <Icon className="h-5 w-5" strokeWidth={active ? 2.2 : 1.8} />
