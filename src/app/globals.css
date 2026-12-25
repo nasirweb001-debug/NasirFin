@@ -199,3 +199,24 @@ header nav { display: none !important; }
   color: #5A2F1F !important;
   box-shadow: 0 4px 10px -4px rgba(61, 39, 26, 0.18) !important;
 }
+
+/* Exact mockup polish: Overdue individual pill cards + Hero badges */
+.fin-card .divide-y > * {
+  background: rgba(255, 250, 242, 0.85) !important;
+  border: 1px solid rgba(206, 197, 187, 0.85) !important;
+  border-radius: 18px !important;
+  padding: 12px 14px !important;
+  margin-bottom: 10px !important;
+  box-shadow: 0 6px 16px -8px rgba(61, 39, 26, 0.14), inset 0 1px 0 #fff !important;
+}
+.fin-card .divide-y {
+  border: none !important;
+}
+
+/* Force Redwood Active Pill on Bottom Nav */
+.fin-bottom-nav button.active,
+.fin-bottom-nav a.active {
+  background: linear-gradient(145deg, #EADFD4, #FFFAF2) !important;
+  color: #5A2F1F !important;
+  border: 1px solid rgba(90, 47, 31, 0.2) !important;
+}
