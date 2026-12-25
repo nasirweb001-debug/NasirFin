@@ -2,257 +2,72 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  --nf-redwood: #5A2F1F;
-  --nf-cocoa: #3D271A;
-  --nf-stone: #665A4C;
-  --nf-taupe: #CEC5BB;
-  --nf-eggshell: #FFFAF2;
-}
-
 body {
-  background:
-    radial-gradient(at 15% 10%, rgba(206, 197, 187, 0.35) 0px, transparent 50%),
-    radial-gradient(at 88% 85%, rgba(90, 47, 31, 0.08) 0px, transparent 50%),
-    #FFFAF2 !important;
-  background-attachment: fixed !important;
+  background: #F6F1EA !important;
   color: #3D271A !important;
-  padding-bottom: 96px !important;
+  padding-bottom: 100px !important;
 }
 
-/* Luxury Warm Frosted Glass Cards */
-.fin-hero,
-.fin-card,
-.fin-panel,
-.fin-section,
-.fin-box,
-.liquid-glass {
-  background: linear-gradient(145deg, rgba(255, 250, 242, 0.92), rgba(206, 197, 187, 0.24)) !important;
-  backdrop-filter: blur(24px) saturate(150%) !important;
-  -webkit-backdrop-filter: blur(24px) saturate(150%) !important;
-  border: 1px solid rgba(206, 197, 187, 0.78) !important;
-  border-radius: 26px !important;
-  color: #3D271A !important;
-  box-shadow:
-    0 18px 40px -20px rgba(61, 39, 26, 0.16),
-    inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
+.fin-hero, .fin-card {
+  background: #FFFAF2 !important;
+  border: 1.5px solid #DED5CA !important;
+  border-radius: 24px !important;
+  box-shadow: 0 10px 28px -12px rgba(61, 39, 26, 0.14) !important;
 }
 
-/* Top Minimal Header */
 .fin-nav-top {
-  background: rgba(255, 250, 242, 0.85) !important;
-  backdrop-filter: blur(22px) !important;
-  -webkit-backdrop-filter: blur(22px) !important;
-  border: 1px solid rgba(206, 197, 187, 0.65) !important;
-  border-radius: 22px !important;
-  box-shadow: 0 10px 26px -14px rgba(61, 39, 26, 0.14) !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
 }
 
-/* Floating Bottom Pill Navigation */
-.fin-bottom-nav {
-  position: fixed;
-  bottom: 14px;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 50;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 8px;
-  border-radius: 9999px;
-  background: rgba(255, 250, 242, 0.88);
-  backdrop-filter: blur(26px) saturate(160%);
-  -webkit-backdrop-filter: blur(26px) saturate(160%);
-  border: 1px solid rgba(206, 197, 187, 0.9);
-  box-shadow:
-    0 18px 38px -12px rgba(61, 39, 26, 0.25),
-    inset 0 1px 0 rgba(255, 255, 255, 1);
-  max-width: calc(100vw - 24px);
-}
-
-.fin-bottom-tab {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 7px 14px;
-  border-radius: 9999px;
-  font-size: 10px;
-  font-weight: 600;
-  color: #665A4C;
-  transition: all 0.2s ease;
-  white-space: nowrap;
-}
-
-.fin-bottom-tab.active {
-  background: linear-gradient(145deg, rgba(206, 197, 187, 0.52), rgba(255, 250, 242, 0.95));
-  color: #5A2F1F;
-  box-shadow: 0 4px 12px -4px rgba(61, 39, 26, 0.16);
-}
-
-/* Primary Buttons in Cocoa/Redwood */
-button.bg-blue-600,
-a.bg-blue-600 {
-  background: linear-gradient(180deg, #5A2F1F 0%, #3D271A 100%) !important;
-  color: #FFFAF2 !important;
-  border: 1px solid rgba(255, 250, 242, 0.2) !important;
-  box-shadow:
-    0 8px 18px -6px rgba(61, 39, 26, 0.48),
-    inset 0 1px 0 rgba(255, 250, 242, 0.25) !important;
-}
-
-/* Stat Inner Boxes */
-.fin-stat-box {
-  background: rgba(255, 250, 242, 0.72);
-  border: 1px solid rgba(206, 197, 187, 0.75);
-  border-radius: 16px;
-  padding: 10px 12px;
-}
-
-/* Override Tailwind blue accents to Redwood/Cocoa */
-.text-blue-600, .text-blue-700 { color: #5A2F1F !important; }
-.bg-blue-50 { background-color: rgba(206, 197, 187, 0.35) !important; }
-.border-blue-200\/70 { border-color: rgba(90, 47, 31, 0.22) !important; }
-.text-slate-900, .text-slate-800 { color: #3D271A !important; }
-.text-slate-600, .text-slate-500 { color: #665A4C !important; }
-
-.fin-pill,
-.liquid-pill {
-  background: rgba(255, 250, 242, 0.85) !important;
-  border: 1px solid rgba(206, 197, 187, 0.85) !important;
-  color: #3D271A !important;
-  box-shadow: 0 4px 12px -4px rgba(61, 39, 26, 0.1) !important;
-}
-
-/* Override remaining green/blue/amber accents to exact Redwood + Cocoa + Taupe */
-.bg-emerald-500, .bg-emerald-600 {
-  background: linear-gradient(90deg, #9C7259 0%, #5A2F1F 100%) !important;
-}
-.bg-blue-600, .bg-blue-500 {
-  background: linear-gradient(180deg, #9C7259 0%, #5A2F1F 100%) !important;
-}
-.text-emerald-600, .text-emerald-700,
-.text-amber-600, .text-amber-700,
-.text-orange-500, .text-orange-600 {
-  color: #5A2F1F !important;
-}
-.bg-emerald-50, .bg-emerald-100 {
-  background-color: rgba(206, 197, 187, 0.45) !important;
-  color: #3D271A !important;
-}
-.bg-slate-100, .bg-slate-200 {
-  background-color: rgba(206, 197, 187, 0.35) !important;
-}
-
-
-/* Hide desktop top nav pills so only bottom floating pill nav shows */
 header nav { display: none !important; }
 
-/* Exact Redwood -> Taupe progress bar */
-.fin-hero .bg-emerald-500,
-.fin-hero .bg-emerald-400,
-.fin-hero .bg-emerald-600,
+.fin-hero .grid-cols-3 > div {
+  background: #EFE9E1 !important;
+  border: 1px solid #DED5CA !important;
+  border-radius: 16px !important;
+  padding: 10px 12px !important;
+}
+
 .fin-hero div[style*="width"] {
   background: linear-gradient(90deg, #CEC5BB 0%, #8C624A 65%, #5A2F1F 100%) !important;
-  height: 10px !important;
+  height: 9px !important;
   border-radius: 9999px !important;
 }
 
-/* 3-column frosted inner stat boxes in Hero */
-.fin-hero .grid-cols-3 > div {
-  background: rgba(255, 250, 242, 0.78) !important;
-  border: 1px solid rgba(206, 197, 187, 0.85) !important;
-  border-radius: 16px !important;
-  padding: 10px 12px !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
+button.bg-blue-600, a.bg-blue-600 {
+  background: #5A2F1F !important;
+  color: #FFFAF2 !important;
+  border-radius: 9999px !important;
 }
 
-/* Floating Bottom Pill Nav */
 .fin-bottom-nav {
   position: fixed !important;
   bottom: 14px !important;
   left: 50% !important;
   transform: translateX(-50%) !important;
-  z-index: 50 !important;
+  z-index: 9999 !important;
   display: flex !important;
   align-items: center !important;
   gap: 4px !important;
   padding: 6px !important;
   border-radius: 9999px !important;
-  background: rgba(255, 250, 242, 0.92) !important;
-  backdrop-filter: blur(24px) saturate(160%) !important;
-  -webkit-backdrop-filter: blur(24px) saturate(160%) !important;
-  border: 1px solid rgba(206, 197, 187, 0.95) !important;
-  box-shadow: 0 18px 36px -12px rgba(61, 39, 26, 0.28), inset 0 1px 0 #fff !important;
+  background: rgba(255, 250, 242, 0.94) !important;
+  backdrop-filter: blur(20px) !important;
+  border: 1.5px solid #DED5CA !important;
+  box-shadow: 0 14px 30px -10px rgba(61, 39, 26, 0.25) !important;
 }
-.fin-bottom-nav a,
-.fin-bottom-nav button {
+
+.fin-bottom-nav a, .fin-bottom-nav button {
   padding: 8px 14px !important;
   border-radius: 9999px !important;
   font-size: 11px !important;
   font-weight: 600 !important;
   color: #665A4C !important;
-  white-space: nowrap !important;
 }
+
 .fin-bottom-nav .active {
-  background: linear-gradient(145deg, rgba(206, 197, 187, 0.55), rgba(255, 250, 242, 0.95)) !important;
+  background: #EADFD4 !important;
   color: #5A2F1F !important;
-  box-shadow: 0 4px 10px -4px rgba(61, 39, 26, 0.18) !important;
-}
-
-/* Exact mockup polish: Overdue individual pill cards + Hero badges */
-.fin-card .divide-y > * {
-  background: rgba(255, 250, 242, 0.85) !important;
-  border: 1px solid rgba(206, 197, 187, 0.85) !important;
-  border-radius: 18px !important;
-  padding: 12px 14px !important;
-  margin-bottom: 10px !important;
-  box-shadow: 0 6px 16px -8px rgba(61, 39, 26, 0.14), inset 0 1px 0 #fff !important;
-}
-.fin-card .divide-y {
-  border: none !important;
-}
-
-/* Force Redwood Active Pill on Bottom Nav */
-.fin-bottom-nav button.active,
-.fin-bottom-nav a.active {
-  background: linear-gradient(145deg, #EADFD4, #FFFAF2) !important;
-  color: #5A2F1F !important;
-  border: 1px solid rgba(90, 47, 31, 0.2) !important;
-}
-
-/* Strong 3-Color Contrast: Taupe BG + Eggshell Cards + Redwood/Cocoa Accents */
-body {
-  background: linear-gradient(160deg, #E6DED5 0%, #D9CFC4 50%, #CEC5BB 100%) !important;
-  background-attachment: fixed !important;
-}
-
-.fin-hero,
-.fin-card {
-  background: #FFFAF2 !important;
-  border: 1.5px solid #CEC5BB !important;
-  box-shadow: 0 14px 34px -16px rgba(61, 39, 26, 0.22), inset 0 1px 0 #FFFFFF !important;
-}
-
-/* Inner 3-col stat boxes in soft Taupe so they pop inside Hero */
-.fin-hero .grid-cols-3 > div {
-  background: #EFE9E1 !important;
-  border: 1px solid #CEC5BB !important;
-}
-
-/* Overdue individual pill cards in soft warm cream */
-.fin-card .divide-y > * {
-  background: #F6F1EA !important;
-  border: 1px solid #D8CFC5 !important;
-  border-radius: 18px !important;
-  padding: 12px 14px !important;
-  margin-bottom: 10px !important;
-}
-
-/* Ensure bottom nav stays clearly visible on top of everything */
-.fin-bottom-nav {
-  background: #FFFAF2 !important;
-  border: 1.5px solid #BFAEA0 !important;
-  box-shadow: 0 20px 40px -10px rgba(61, 39, 26, 0.35) !important;
-  z-index: 9999 !important;
 }
