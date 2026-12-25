@@ -5,6 +5,16 @@ import { Plus, MessageCircle, Wallet, Pencil } from "lucide-react";
 import NewUdharModal from "@/components/NewUdharModal";
 import PartPaymentModal, { UdharItem } from "@/components/PartPaymentModal";
 
+function getRemaining(item: any): number {
+  if (typeof item.remaining_amount === "number") return item.remaining_amount;
+  const total = Number(item.amount || 0);
+  const paidFromField = Number(item.paid_amount ?? 0);
+  const paidFromList = Array.isArray(item.udhar_payments)
+    ? item.udhar_payments.reduce((sum: number, pay: any) => sum + Number(pay.amount || 0), 0)
+    : 0;
+  return Math.max(0, total - Math.max(paidFromField, paidFromList));
+}
+
 export default function UdharPage() {
   const [items, setItems] = useState<UdharItem[]>([]);
   const [filter, setFilter] = useState<"all" | "lena" | "dena" | "settled">("all");
@@ -30,16 +40,16 @@ export default function UdharPage() {
 
   const totalLena = items
     .filter((i) => i.type === "lena")
-    .reduce((sum, i) => sum + Number((i as any).remaining_amount ?? i.amount), 0);
+    .reduce((sum, i) => sum + getRemaining(i), 0);
 
   const totalDena = items
     .filter((i) => i.type === "dena")
-    .reduce((sum, i) => sum + Number((i as any).remaining_amount ?? i.amount), 0);
+    .reduce((sum, i) => sum + getRemaining(i), 0);
 
   const net = totalLena - totalDena;
 
   const filtered = items.filter((item) => {
-    const rem = Number((item as any).remaining_amount ?? item.amount);
+    const rem = getRemaining(item);
     if (filter === "settled") return rem <= 0;
     if (rem <= 0) return false;
     if (filter === "lena") return item.type === "lena";
@@ -48,7 +58,7 @@ export default function UdharPage() {
   });
 
   function openWhatsApp(item: UdharItem) {
-    const rem = Number((item as any).remaining_amount ?? item.amount);
+    const rem = getRemaining(item);
     const phone = (item.phone || "").replace(/\D/g, "");
     const num = phone.length === 10 ? `91${phone}` : phone;
     const msg =
@@ -158,7 +168,7 @@ export default function UdharPage() {
         ) : (
           <div className="space-y-3">
             {filtered.map((item) => {
-              const rem = Number((item as any).remaining_amount ?? item.amount);
+              const rem = getRemaining(item);
               return (
                 <div
                   key={item.id}
