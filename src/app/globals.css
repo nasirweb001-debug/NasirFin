@@ -71,3 +71,41 @@ button.bg-blue-600, a.bg-blue-600 {
   background: #EADFD4 !important;
   color: #5A2F1F !important;
 }
+
+/* 1. Solid frosted header (no scroll overlap) */
+header, .fin-nav-top {
+  background: rgba(246, 241, 234, 0.96) !important;
+  backdrop-filter: blur(18px) !important;
+  -webkit-backdrop-filter: blur(18px) !important;
+  border-bottom: 1px solid #DED5CA !important;
+  z-index: 40 !important;
+}
+
+/* 2. Force Dec Cashflow bar & ALL blue/green/amber accents to Redwood/Cocoa */
+.bg-blue-600, .bg-blue-500, .bg-blue-700,
+.bg-emerald-500, .bg-emerald-600 {
+  background: linear-gradient(180deg, #9C7259 0%, #5A2F1F 100%) !important;
+}
+.text-emerald-600, .text-emerald-700,
+.text-amber-600, .text-amber-700,
+.text-orange-500, .text-orange-600,
+.text-blue-600, .text-blue-700 {
+  color: #5A2F1F !important;
+}
+.bg-emerald-50, .bg-emerald-100,
+.bg-blue-50, .bg-blue-100 {
+  background-color: #EFE9E1 !important;
+  color: #3D271A !important;
+}
+
+/* 3. Overdue card rows as separate warm pill cards */
+.fin-card .divide-y > * {
+  background: #F6F1EA !important;
+  border: 1px solid #DED5CA !important;
+  border-radius: 16px !important;
+  padding: 12px 14px !important;
+  margin-bottom: 10px !important;
+}
+.fin-card .divide-y {
+  border: none !important;
+}
