@@ -60,6 +60,23 @@ export default function UdharPage() {
 
   const net = totalLena - totalDena;
 
+  const groupedByPerson = (list: typeof items) => {
+    const map = new Map<string, typeof items>();
+    list.forEach((it) => {
+      const key = (it.person_name || "").trim().toLowerCase();
+      if (!map.has(key)) map.set(key, []);
+      map.get(key)!.push(it);
+    });
+    return Array.from(map.values());
+  };
+
+  const formatEntryDate = (d?: string | null) => {
+    if (!d) return "";
+    try {
+      return new Date(d).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
+    } catch { return d; }
+  };
+
   const filtered = items.filter((item) => {
     const rem = getRemaining(item);
     if (filter === "settled") return rem <= 0;
@@ -179,9 +196,12 @@ export default function UdharPage() {
           </div>
         ) : (
           <div className="space-y-3">
-            {filtered.map((item) => {
-              const rem = getRemaining(item);
-              const paid = getPaid(item);
+            {groupedByPerson(filtered).map((group) => {
+              const item = group[0];
+              const rem = group.reduce((acc, g) => acc + getRemaining(g), 0);
+              const paid = group.reduce((acc, g) => acc + getPaid(g), 0);
+              const totalAmt = group.reduce((acc, g) => acc + Number(g.amount || 0), 0);
+              const entryCount = group.length;
               return (
                 <div
                   key={item.id}
@@ -340,6 +360,37 @@ export default function UdharPage() {
 
             <div className="space-y-1.5 text-xs text-slate-600 mb-4 border-b border-slate-200/70 pb-3">
               {detailItem.phone && <div><strong className="text-slate-800">Phone:</strong> {detailItem.phone}</div>}
+              {(() => {
+                const samePerson = items.filter(
+                  (it) => (it.person_name || "").trim().toLowerCase() === (detailItem.person_name || "").trim().toLowerCase()
+                );
+                if (samePerson.length <= 1) return null;
+                return (
+                  <div className="mt-3 pt-2 border-t border-slate-200/70 space-y-2">
+                    <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                      Saari Entries ({samePerson.length})
+                    </div>
+                    {samePerson.map((g) => (
+                      <div key={g.id} className="rounded-xl bg-slate-50/90 border border-slate-200/70 p-2.5 text-xs flex justify-between items-start gap-2">
+                        <div>
+                          <div className="font-semibold text-slate-800">
+                            {g.type === "lena" ? "Lena Hai" : "Dena Hai"} · ₹{Number(g.amount || 0).toLocaleString("en-IN")}
+                          </div>
+                          <div className="text-[11px] text-slate-500">
+                            {(g as any).created_at ? `Date: ${formatEntryDate((g as any).created_at)}` : ""}
+                            {g.due_date ? ` · Due: ${g.due_date}` : ""}
+                          </div>
+                          {g.note && <div className="text-[11px] text-slate-600 mt-0.5">{g.note}</div>}
+                        </div>
+                        <div className="text-right">
+                          <div className="font-bold text-slate-900">₹{getRemaining(g).toLocaleString("en-IN")}</div>
+                          <div className="text-[10px] text-slate-500">baki</div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                );
+              })()}
               {detailItem.due_date && <div><strong className="text-slate-800">Due Date:</strong> {detailItem.due_date}</div>}
               {detailItem.notes && <div><strong className="text-slate-800">Notes:</strong> {detailItem.notes}</div>}
             </div>
