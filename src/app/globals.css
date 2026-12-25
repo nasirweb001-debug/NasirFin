@@ -123,3 +123,23 @@ a.bg-blue-600 {
   color: #3D271A !important;
   box-shadow: 0 4px 12px -4px rgba(61, 39, 26, 0.1) !important;
 }
+
+/* Override remaining green/blue/amber accents to exact Redwood + Cocoa + Taupe */
+.bg-emerald-500, .bg-emerald-600 {
+  background: linear-gradient(90deg, #9C7259 0%, #5A2F1F 100%) !important;
+}
+.bg-blue-600, .bg-blue-500 {
+  background: linear-gradient(180deg, #9C7259 0%, #5A2F1F 100%) !important;
+}
+.text-emerald-600, .text-emerald-700,
+.text-amber-600, .text-amber-700,
+.text-orange-500, .text-orange-600 {
+  color: #5A2F1F !important;
+}
+.bg-emerald-50, .bg-emerald-100 {
+  background-color: rgba(206, 197, 187, 0.45) !important;
+  color: #3D271A !important;
+}
+.bg-slate-100, .bg-slate-200 {
+  background-color: rgba(206, 197, 187, 0.35) !important;
+}
