@@ -1,18 +1,29 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Plus, MessageCircle, Wallet, Pencil } from "lucide-react";
+import { Plus, MessageCircle, Wallet, Pencil, FileText, X } from "lucide-react";
 import NewUdharModal from "@/components/NewUdharModal";
 import PartPaymentModal, { UdharItem } from "@/components/PartPaymentModal";
+
+function getPayments(item: any): any[] {
+  if (Array.isArray(item.udhar_payments)) return item.udhar_payments;
+  if (Array.isArray(item.payments)) return item.payments;
+  return [];
+}
+
+function getPaid(item: any): number {
+  const paidFromField = Number(item.paid_amount ?? 0);
+  const paidFromList = getPayments(item).reduce(
+    (sum: number, pay: any) => sum + Number(pay.amount || 0),
+    0
+  );
+  return Math.max(paidFromField, paidFromList);
+}
 
 function getRemaining(item: any): number {
   if (typeof item.remaining_amount === "number") return item.remaining_amount;
   const total = Number(item.amount || 0);
-  const paidFromField = Number(item.paid_amount ?? 0);
-  const paidFromList = Array.isArray(item.udhar_payments)
-    ? item.udhar_payments.reduce((sum: number, pay: any) => sum + Number(pay.amount || 0), 0)
-    : 0;
-  return Math.max(0, total - Math.max(paidFromField, paidFromList));
+  return Math.max(0, total - getPaid(item));
 }
 
 export default function UdharPage() {
@@ -22,6 +33,7 @@ export default function UdharPage() {
   const [openNew, setOpenNew] = useState(false);
   const [editItem, setEditItem] = useState<UdharItem | null>(null);
   const [payItem, setPayItem] = useState<UdharItem | null>(null);
+  const [detailItem, setDetailItem] = useState<any | null>(null);
 
   async function loadData() {
     setLoading(true);
@@ -169,6 +181,7 @@ export default function UdharPage() {
           <div className="space-y-3">
             {filtered.map((item) => {
               const rem = getRemaining(item);
+              const paid = getPaid(item);
               return (
                 <div
                   key={item.id}
@@ -208,6 +221,7 @@ export default function UdharPage() {
                       </div>
                       <div className="text-[11px] text-slate-400">
                         of ₹{Number(item.amount).toLocaleString("en-IN")}
+                        {paid > 0 ? ` · ₹${paid.toLocaleString("en-IN")} paid` : ""}
                       </div>
                     </div>
                   </div>
@@ -223,6 +237,14 @@ export default function UdharPage() {
                         Add Payment
                       </button>
                     )}
+                    <button
+                      type="button"
+                      onClick={() => setDetailItem(item)}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition"
+                    >
+                      <FileText className="h-3.5 w-3.5 text-blue-600" />
+                      Details
+                    </button>
                     <button
                       type="button"
                       onClick={() => openWhatsApp(item)}
@@ -266,6 +288,101 @@ export default function UdharPage() {
           onClose={() => setPayItem(null)}
           onSaved={loadData}
         />
+      )}
+
+      {detailItem && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/35 backdrop-blur-md p-4">
+          <div className="w-full max-w-md rounded-3xl bg-white/95 backdrop-blur-xl border border-white shadow-2xl p-6 text-slate-900 max-h-[85vh] overflow-y-auto">
+            <div className="flex items-start justify-between gap-3 mb-4">
+              <div>
+                <h2 className="text-lg font-bold text-slate-900">
+                  {detailItem.person_name}
+                </h2>
+                <span
+                  className={`mt-1 inline-block rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase ${
+                    detailItem.type === "lena"
+                      ? "bg-emerald-50 text-emerald-700"
+                      : "bg-rose-50 text-rose-700"
+                  }`}
+                >
+                  {detailItem.type === "lena" ? "Lena Hai" : "Dena Hai"}
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setDetailItem(null)}
+                className="h-8 w-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="grid grid-cols-3 gap-2 rounded-2xl bg-slate-50 border border-slate-200/70 p-3 text-center mb-4">
+              <div>
+                <div className="text-[10px] font-semibold uppercase text-slate-500">Total</div>
+                <div className="text-sm font-bold text-slate-900">
+                  ₹{Number(detailItem.amount || 0).toLocaleString("en-IN")}
+                </div>
+              </div>
+              <div>
+                <div className="text-[10px] font-semibold uppercase text-slate-500">Paid</div>
+                <div className="text-sm font-bold text-emerald-600">
+                  ₹{getPaid(detailItem).toLocaleString("en-IN")}
+                </div>
+              </div>
+              <div>
+                <div className="text-[10px] font-semibold uppercase text-slate-500">Baki</div>
+                <div className="text-sm font-bold text-rose-600">
+                  ₹{getRemaining(detailItem).toLocaleString("en-IN")}
+                </div>
+              </div>
+            </div>
+
+            <div className="space-y-1.5 text-xs text-slate-600 mb-4 border-b border-slate-200/70 pb-3">
+              {detailItem.phone && <div><strong className="text-slate-800">Phone:</strong> {detailItem.phone}</div>}
+              {detailItem.due_date && <div><strong className="text-slate-800">Due Date:</strong> {detailItem.due_date}</div>}
+              {detailItem.notes && <div><strong className="text-slate-800">Notes:</strong> {detailItem.notes}</div>}
+            </div>
+
+            <div>
+              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">
+                Payment History
+              </h3>
+              {getPayments(detailItem).length === 0 ? (
+                <div className="rounded-xl bg-slate-50 p-4 text-center text-xs text-slate-500">
+                  Abhi tak koi part payment add nahi hua hai.
+                </div>
+              ) : (
+                <div className="space-y-2">
+                  {getPayments(detailItem).map((pay: any, idx: number) => (
+                    <div
+                      key={pay.id || idx}
+                      className="flex items-center justify-between rounded-xl border border-slate-200/70 bg-white px-3.5 py-2.5"
+                    >
+                      <div>
+                        <div className="text-xs font-semibold text-slate-800">
+                          {pay.paid_date || pay.date || (pay.created_at ? String(pay.created_at).slice(0, 10) : "Payment")}
+                        </div>
+                        {pay.note && <div className="text-[11px] text-slate-500">{pay.note}</div>}
+                      </div>
+                      <div className="text-sm font-bold text-emerald-600">
+                        +₹{Number(pay.amount || 0).toLocaleString("en-IN")}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setDetailItem(null)}
+              className="mt-5 w-full rounded-xl bg-[#0b1120] py-2.5 text-sm font-semibold text-white hover:bg-slate-800 transition"
+            >
+              Close
+            </button>
+          </div>
+        </div>
       )}
     </div>
   );
