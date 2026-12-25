@@ -316,7 +316,7 @@ export default function NasirFinApp() {
     <div className="min-h-dvh pb-28 sm:pb-14">
       {/* Top Bar */}
       <header className="sticky top-0 z-30 px-4 pt-3 pb-2">
-        <div className="mx-auto max-w-4xl fin-nav-top rounded-2xl px-4 py-2.5 flex items-center justify-between gap-3">
+        <div className="mx-auto max-w-4xl fin-nav-top liquid-glass rounded-3xl px-4 py-2.5 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
             <div className="h-8 w-8 rounded-xl liquid-glass-dark text-slate-900 flex items-center justify-center text-xs font-extrabold tracking-tight">
               NF
@@ -393,7 +393,7 @@ export default function NasirFinApp() {
                     {formatINR(portfolioStats.remaining)}
                   </p>
                 </div>
-                <span className="rounded-full bg-slate-100 px-3 py-1 text-[11px] font-semibold text-slate-200">
+                <span className="rounded-full bg-slate-200/80 px-3 py-1 text-[11px] font-semibold text-slate-700 border border-white/80">
                   {activeLoans.length} Active
                 </span>
               </div>
