@@ -435,6 +435,15 @@ export default function UdharPage() {
           </div>
         </div>
       )}
+    
+      {/* Floating Bottom Pill Navigation */}
+      <nav className="fin-bottom-nav">
+        <a href="/">Home</a>
+        <a href="/">Loans</a>
+        <a href="/">Closed</a>
+        <a href="/">Excel</a>
+        <a href="/udhar" className="active">Udhar</a>
+      </nav>
     </div>
   );
 }
