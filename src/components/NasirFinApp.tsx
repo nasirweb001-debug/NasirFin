@@ -318,7 +318,7 @@ export default function NasirFinApp() {
       <header className="sticky top-0 z-30 px-4 pt-3 pb-2">
         <div className="mx-auto max-w-4xl fin-nav-top rounded-2xl px-4 py-2.5 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <div className="h-8 w-8 rounded-xl bg-[#0b1120] text-white flex items-center justify-center text-xs font-extrabold tracking-tight">
+            <div className="h-8 w-8 rounded-xl liquid-glass-dark text-slate-900 flex items-center justify-center text-xs font-extrabold tracking-tight">
               NF
             </div>
             <div className="leading-tight">
@@ -363,7 +363,7 @@ export default function NasirFinApp() {
             <button
               type="button"
               onClick={() => setNewLoanOpen(true)}
-              className="inline-flex items-center gap-1 rounded-full bg-[#0b1120] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-slate-800 active:scale-95 transition"
+              className="inline-flex items-center gap-1 rounded-full bg-blue-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-slate-800 active:scale-95 transition"
             >
               <Plus className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">{t.newLoan}</span>
@@ -455,7 +455,7 @@ export default function NasirFinApp() {
                           type="button"
                           disabled={busyId === emi.id}
                           onClick={() => handleTogglePaid(emi)}
-                          className="rounded-xl bg-[#0b1120] px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-slate-800 transition"
+                          className="rounded-xl bg-blue-600 px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-slate-800 transition"
                         >
                           {t.markPaid}
                         </button>
@@ -496,7 +496,7 @@ export default function NasirFinApp() {
                     <div
                       className={`w-full max-w-[38px] rounded-t-lg transition-all duration-300 ${
                         m.isCurrent
-                          ? "bg-[#0b1120]"
+                          ? "bg-blue-600"
                           : "bg-slate-200 group-hover:bg-slate-400"
                       }`}
                       style={{ height: `${m.heightPct}%` }}
@@ -557,7 +557,7 @@ export default function NasirFinApp() {
                           className={`rounded-xl px-3 py-1.5 text-[11px] font-semibold transition active:scale-95 ${
                             emi.is_paid
                               ? "bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
-                              : "bg-[#0b1120] text-white hover:bg-slate-800"
+                              : "liquid-glass-dark text-slate-900 hover:bg-slate-800"
                           }`}
                         >
                           {emi.is_paid ? t.paid : t.markPaid}
@@ -586,7 +586,7 @@ export default function NasirFinApp() {
                     onClick={() => setGroupFilter(tag)}
                     className={`px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap transition ${
                       groupFilter === tag
-                        ? "bg-[#0b1120] text-white"
+                        ? "liquid-glass-dark text-slate-900"
                         : "fin-pill text-slate-600 hover:text-slate-900"
                     }`}
                   >
@@ -607,7 +607,7 @@ export default function NasirFinApp() {
                 <button
                   type="button"
                   onClick={() => setNewLoanOpen(true)}
-                  className="rounded-full bg-[#0b1120] px-5 py-2.5 text-xs font-semibold text-white"
+                  className="rounded-full bg-blue-600 px-5 py-2.5 text-xs font-semibold text-white"
                 >
                   + {t.newLoan}
                 </button>
@@ -656,7 +656,7 @@ export default function NasirFinApp() {
 
                       <div className="mt-4 h-1 w-full rounded-full bg-slate-100 overflow-hidden">
                         <div
-                          className="h-full rounded-full bg-[#0b1120] transition-all duration-300"
+                          className="h-full rounded-full bg-blue-600 transition-all duration-300"
                           style={{ width: `${pct}%` }}
                         />
                       </div>
@@ -739,7 +739,7 @@ export default function NasirFinApp() {
                   type="button"
                   disabled={loans.length === 0}
                   onClick={() => downloadAllLoansPdf(loans)}
-                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#0b1120] px-4 py-2.5 text-xs font-semibold text-white shrink-0 hover:bg-slate-800 disabled:opacity-40"
+                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-xs font-semibold text-white shrink-0 hover:bg-slate-800 disabled:opacity-40"
                 >
                   <FileDown className="h-4 w-4" />
                   PDF
@@ -847,7 +847,7 @@ export default function NasirFinApp() {
 
       {/* Toast */}
       {toast && (
-        <div className="fixed top-20 left-1/2 -translate-x-1/2 z-50 rounded-full bg-[#0b1120] px-4 py-2 text-xs font-semibold text-white shadow-lg">
+        <div className="fixed top-20 left-1/2 -translate-x-1/2 z-50 rounded-full bg-blue-600 px-4 py-2 text-xs font-semibold text-white shadow-lg">
           {toast}
         </div>
       )}

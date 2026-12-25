@@ -108,7 +108,7 @@ export default function UdharPage() {
               setEditItem(null);
               setOpenNew(true);
             }}
-            className="inline-flex items-center gap-1.5 rounded-full bg-[#0b1120] px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800 transition"
+            className="inline-flex items-center gap-1.5 rounded-full bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700 shadow-sm transition"
           >
             <Plus className="h-3.5 w-3.5" />
             Naya Udhar
@@ -117,20 +117,20 @@ export default function UdharPage() {
       </header>
 
       <main className="mx-auto max-w-5xl px-4 py-6 sm:px-6 space-y-5">
-        <div className="rounded-3xl liquid-glass-dark p-6 text-white">
-          <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+        <div className="rounded-3xl liquid-glass-dark p-6 text-slate-900">
+          <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
             Net Udhar Balance
           </div>
-          <div className={`mt-1 text-3xl font-bold tracking-tight ${net >= 0 ? "text-emerald-400" : "text-rose-400"}`}>
+          <div className={`mt-1 text-3xl font-bold tracking-tight ${net >= 0 ? "text-emerald-600" : "text-rose-600"}`}>
             {net >= 0 ? "+" : "-"}₹{Math.abs(net).toLocaleString("en-IN")}
           </div>
 
-          <div className="mt-5 grid grid-cols-2 gap-4 border-t border-white/10 pt-4">
+          <div className="mt-5 grid grid-cols-2 gap-4 border-t border-slate-200/80 pt-4">
             <div>
               <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
                 Lena Hai (Wapas Aayega)
               </div>
-              <div className="mt-0.5 text-lg font-bold text-emerald-400">
+              <div className="mt-0.5 text-lg font-bold text-emerald-600">
                 ₹{totalLena.toLocaleString("en-IN")}
               </div>
             </div>
@@ -138,7 +138,7 @@ export default function UdharPage() {
               <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
                 Dena Hai (Dena Baki)
               </div>
-              <div className="mt-0.5 text-lg font-bold text-amber-400">
+              <div className="mt-0.5 text-lg font-bold text-amber-600">
                 ₹{totalDena.toLocaleString("en-IN")}
               </div>
             </div>
@@ -160,7 +160,7 @@ export default function UdharPage() {
               onClick={() => setFilter(key)}
               className={`rounded-full px-4 py-1.5 text-xs font-semibold transition ${
                 filter === key
-                  ? "bg-[#0b1120] text-white shadow-sm"
+                  ? "bg-blue-600 text-white shadow-md"
                   : "liquid-pill text-slate-700 hover:text-slate-900"
               }`}
             >
@@ -231,7 +231,7 @@ export default function UdharPage() {
                       <button
                         type="button"
                         onClick={() => setPayItem(item)}
-                        className="inline-flex items-center gap-1.5 rounded-full bg-[#0b1120] px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800 transition"
+                        className="inline-flex items-center gap-1.5 rounded-full bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700 shadow-sm transition"
                       >
                         <Wallet className="h-3.5 w-3.5" />
                         Add Payment
@@ -377,7 +377,7 @@ export default function UdharPage() {
             <button
               type="button"
               onClick={() => setDetailItem(null)}
-              className="mt-5 w-full rounded-xl bg-[#0b1120] py-2.5 text-sm font-semibold text-white hover:bg-slate-800 transition"
+              className="mt-5 w-full rounded-xl bg-blue-600 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 transition"
             >
               Close
             </button>
