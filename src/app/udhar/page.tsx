@@ -30,16 +30,16 @@ export default function UdharPage() {
 
   const totalLena = items
     .filter((i) => i.type === "lena")
-    .reduce((sum, i) => sum + Number(i.remaining_amount ?? i.amount), 0);
+    .reduce((sum, i) => sum + Number((i as any).remaining_amount ?? i.amount), 0);
 
   const totalDena = items
     .filter((i) => i.type === "dena")
-    .reduce((sum, i) => sum + Number(i.remaining_amount ?? i.amount), 0);
+    .reduce((sum, i) => sum + Number((i as any).remaining_amount ?? i.amount), 0);
 
   const net = totalLena - totalDena;
 
   const filtered = items.filter((item) => {
-    const rem = Number(item.remaining_amount ?? item.amount);
+    const rem = Number((item as any).remaining_amount ?? item.amount);
     if (filter === "settled") return rem <= 0;
     if (rem <= 0) return false;
     if (filter === "lena") return item.type === "lena";
@@ -48,7 +48,7 @@ export default function UdharPage() {
   });
 
   function openWhatsApp(item: UdharItem) {
-    const rem = Number(item.remaining_amount ?? item.amount);
+    const rem = Number((item as any).remaining_amount ?? item.amount);
     const phone = (item.phone || "").replace(/\D/g, "");
     const num = phone.length === 10 ? `91${phone}` : phone;
     const msg =
@@ -158,7 +158,7 @@ export default function UdharPage() {
         ) : (
           <div className="space-y-3">
             {filtered.map((item) => {
-              const rem = Number(item.remaining_amount ?? item.amount);
+              const rem = Number((item as any).remaining_amount ?? item.amount);
               return (
                 <div
                   key={item.id}
