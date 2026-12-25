@@ -100,7 +100,7 @@ export default function UdharPage() {
   return (
     <div className="min-h-screen text-slate-900">
       <header className="sticky top-0 z-30 border-b border-white/70 bg-white/50 backdrop-blur-2xl shadow-sm">
-        <div className="mx-auto flex max-w-md items-center justify-between px-4 py-3 sm:px-6">
+        <div className="mx-auto flex max-w-lg items-center justify-between px-4 py-3 sm:px-6">
           <a href="/" className="flex items-center gap-2.5">
             <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#0b1120] text-xs font-extrabold tracking-tight text-white">
               NF
@@ -133,7 +133,7 @@ export default function UdharPage() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-md px-4 py-6 sm:px-6 space-y-5">
+      <main className="mx-auto max-w-lg px-4 py-6 sm:px-6 space-y-5">
         <div className="rounded-3xl liquid-glass-dark p-6 text-slate-900">
           <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
             Net Udhar Balance
@@ -312,7 +312,7 @@ export default function UdharPage() {
 
       {detailItem && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/35 backdrop-blur-md p-4">
-          <div className="w-full max-w-md rounded-3xl bg-white/95 backdrop-blur-xl border border-white shadow-2xl p-6 text-slate-900 max-h-[85vh] overflow-y-auto">
+          <div className="w-full max-w-lg rounded-3xl bg-white/95 backdrop-blur-xl border border-white shadow-2xl p-6 text-slate-900 max-h-[85vh] overflow-y-auto">
             <div className="flex items-start justify-between gap-3 mb-4">
               <div>
                 <h2 className="text-lg font-bold text-slate-900">
