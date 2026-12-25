@@ -77,3 +77,43 @@ body {
   0% { background-position: 200% 0; }
   100% { background-position: -200% 0; }
 }
+
+/* Apple 3D Liquid Glass Theme */
+body {
+  background:
+    radial-gradient(at 10% 10%, rgba(191, 219, 254, 0.55) 0px, transparent 50%),
+    radial-gradient(at 90% 15%, rgba(221, 214, 254, 0.45) 0px, transparent 45%),
+    radial-gradient(at 50% 95%, rgba(167, 243, 208, 0.4) 0px, transparent 50%),
+    #eef2f7 !important;
+  background-attachment: fixed !important;
+  color: #0b1120;
+}
+
+.liquid-glass {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.42));
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow:
+    0 12px 32px -12px rgba(15, 23, 42, 0.12),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.95),
+    inset 0 -1px 0 0 rgba(148, 163, 184, 0.12);
+}
+
+.liquid-glass-dark {
+  background: linear-gradient(135deg, rgba(15, 23, 42, 0.88), rgba(30, 41, 59, 0.78));
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow:
+    0 20px 40px -15px rgba(15, 23, 42, 0.35),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.28);
+}
+
+.liquid-pill {
+  background: rgba(255, 255, 255, 0.55);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 4px 14px -6px rgba(15, 23, 42, 0.1);
+}

@@ -81,8 +81,8 @@ export default function UdharPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#f4f6f9] text-slate-900">
-      <header className="sticky top-0 z-30 border-b border-slate-200/70 bg-white/80 backdrop-blur-xl">
+    <div className="min-h-screen text-slate-900">
+      <header className="sticky top-0 z-30 border-b border-white/70 bg-white/50 backdrop-blur-2xl shadow-sm">
         <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3 sm:px-6">
           <a href="/" className="flex items-center gap-2.5">
             <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#0b1120] text-xs font-extrabold tracking-tight text-white">
@@ -117,7 +117,7 @@ export default function UdharPage() {
       </header>
 
       <main className="mx-auto max-w-5xl px-4 py-6 sm:px-6 space-y-5">
-        <div className="rounded-3xl bg-[#0b1120] p-6 text-white shadow-xl">
+        <div className="rounded-3xl liquid-glass-dark p-6 text-white">
           <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
             Net Udhar Balance
           </div>
@@ -161,7 +161,7 @@ export default function UdharPage() {
               className={`rounded-full px-4 py-1.5 text-xs font-semibold transition ${
                 filter === key
                   ? "bg-[#0b1120] text-white shadow-sm"
-                  : "bg-white text-slate-600 border border-slate-200 hover:text-slate-900"
+                  : "liquid-pill text-slate-700 hover:text-slate-900"
               }`}
             >
               {label}
@@ -170,11 +170,11 @@ export default function UdharPage() {
         </div>
 
         {loading ? (
-          <div className="rounded-2xl bg-white p-8 text-center text-sm text-slate-400 border border-slate-200/60">
+          <div className="rounded-3xl liquid-glass p-8 text-center text-sm text-slate-500">
             Loading...
           </div>
         ) : filtered.length === 0 ? (
-          <div className="rounded-2xl bg-white p-8 text-center text-sm text-slate-500 border border-slate-200/60">
+          <div className="rounded-3xl liquid-glass p-8 text-center text-sm text-slate-600">
             Is category mein koi udhar entry nahi hai.
           </div>
         ) : (
@@ -185,7 +185,7 @@ export default function UdharPage() {
               return (
                 <div
                   key={item.id}
-                  className="rounded-2xl bg-white p-5 border border-slate-200/70 shadow-sm"
+                  className="rounded-3xl liquid-glass p-5 transition hover:-translate-y-0.5"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div>
