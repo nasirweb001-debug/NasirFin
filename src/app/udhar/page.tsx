@@ -380,7 +380,7 @@ export default function UdharPage() {
                             {(g as any).created_at ? `Date: ${formatEntryDate((g as any).created_at)}` : ""}
                             {g.due_date ? ` · Due: ${g.due_date}` : ""}
                           </div>
-                          {g.note && <div className="text-[11px] text-slate-600 mt-0.5">{g.note}</div>}
+                          {(g as any).note && <div className="text-[11px] text-slate-600 mt-0.5">{(g as any).note}</div>}
                         </div>
                         <div className="text-right">
                           <div className="font-bold text-slate-900">₹{getRemaining(g).toLocaleString("en-IN")}</div>
