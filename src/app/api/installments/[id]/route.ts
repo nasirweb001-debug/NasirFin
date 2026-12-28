@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { isAuthenticated } from "@/lib/auth";
 import { getSupabaseAdmin } from "@/lib/supabase";
+import { getIndiaTodayIso } from "@/lib/format";
 
 export async function PATCH(
   request: Request,
@@ -14,7 +15,7 @@ export async function PATCH(
     const { id } = await context.params;
     const body = await request.json();
     const is_paid = Boolean(body.is_paid);
-    const todayIso = new Date().toISOString().split("T")[0];
+    const todayIso = getIndiaTodayIso();
     const paid_date = is_paid ? (body.paid_date ? String(body.paid_date) : todayIso) : null;
 
     const supabase = getSupabaseAdmin();

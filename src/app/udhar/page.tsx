@@ -1,44 +1,80 @@
 "use client";
 
+import Link from "next/link";
 import { useState, useEffect } from "react";
-import { Plus, MessageCircle, Wallet, Pencil, FileText, X } from "lucide-react";
+import { Plus, MessageCircle, Wallet, Pencil, FileText, X, Trash2 } from "lucide-react";
+import type { Lang, UdharItem } from "@/lib/types";
 import NewUdharModal from "@/components/NewUdharModal";
-import PartPaymentModal, { UdharItem } from "@/components/PartPaymentModal";
+import PartPaymentModal from "@/components/PartPaymentModal";
+import PinLockScreen from "@/components/PinLockScreen";
+import BottomNav from "@/components/BottomNav";
 
-function getPayments(item: any): any[] {
+function getPayments(item: UdharItem) {
   if (Array.isArray(item.udhar_payments)) return item.udhar_payments;
   if (Array.isArray(item.payments)) return item.payments;
   return [];
 }
 
-function getPaid(item: any): number {
+function getPaid(item: UdharItem): number {
   const paidFromField = Number(item.paid_amount ?? 0);
   const paidFromList = getPayments(item).reduce(
-    (sum: number, pay: any) => sum + Number(pay.amount || 0),
+    (sum, pay) => sum + Number(pay.amount || 0),
     0
   );
   return Math.max(paidFromField, paidFromList);
 }
 
-function getRemaining(item: any): number {
+function getRemaining(item: UdharItem): number {
   if (typeof item.remaining_amount === "number") return item.remaining_amount;
   const total = Number(item.amount || 0);
   return Math.max(0, total - getPaid(item));
 }
 
 export default function UdharPage() {
+  const [authState, setAuthState] = useState<"checking" | "locked" | "open">("checking");
+  const [lang, setLang] = useState<Lang>("hi");
   const [items, setItems] = useState<UdharItem[]>([]);
   const [filter, setFilter] = useState<"all" | "lena" | "dena" | "settled">("all");
   const [loading, setLoading] = useState(true);
   const [openNew, setOpenNew] = useState(false);
   const [editItem, setEditItem] = useState<UdharItem | null>(null);
   const [payItem, setPayItem] = useState<UdharItem | null>(null);
-  const [detailItem, setDetailItem] = useState<any | null>(null);
+  const [detailPersonKey, setDetailPersonKey] = useState<string | null>(null);
+  const [deletingPayId, setDeletingPayId] = useState<string | null>(null);
+
+  useEffect(() => {
+    try {
+      const savedLang = localStorage.getItem("nasirfin_lang");
+      if (savedLang === "en" || savedLang === "hi") setLang(savedLang);
+    } catch {
+      // ignore
+    }
+    void checkAuth();
+  }, []);
+
+  async function checkAuth() {
+    try {
+      const res = await fetch("/api/auth/me", { cache: "no-store" });
+      const data = await res.json();
+      if (data.authenticated) {
+        setAuthState("open");
+        await loadData();
+      } else {
+        setAuthState("locked");
+      }
+    } catch {
+      setAuthState("locked");
+    }
+  }
 
   async function loadData() {
     setLoading(true);
     try {
-      const res = await fetch("/api/udhar");
+      const res = await fetch("/api/udhar", { cache: "no-store" });
+      if (res.status === 401) {
+        setAuthState("locked");
+        return;
+      }
       const data = await res.json();
       if (Array.isArray(data)) setItems(data);
     } finally {
@@ -46,9 +82,45 @@ export default function UdharPage() {
     }
   }
 
-  useEffect(() => {
-    loadData();
-  }, []);
+  async function handleUndoPayment(paymentId: string) {
+    if (!window.confirm("Kya ye payment undo karna hai?")) return;
+    setDeletingPayId(paymentId);
+    try {
+      const res = await fetch(`/api/udhar/payment?id=${paymentId}`, { method: "DELETE" });
+      if (res.ok) {
+        await loadData();
+      }
+    } finally {
+      setDeletingPayId(null);
+    }
+  }
+
+  if (authState === "checking") {
+    return (
+      <div className="min-h-dvh p-4 sm:p-8 max-w-lg mx-auto space-y-4">
+        <div className="skeleton h-14 rounded-2xl" />
+        <div className="skeleton h-40 rounded-[26px]" />
+        <div className="skeleton h-28 rounded-2xl" />
+      </div>
+    );
+  }
+
+  if (authState === "locked") {
+    return (
+      <PinLockScreen
+        lang={lang}
+        onToggleLang={() => {
+          const next = lang === "en" ? "hi" : "en";
+          setLang(next);
+          try { localStorage.setItem("nasirfin_lang", next); } catch { /* ignore */ }
+        }}
+        onUnlocked={() => {
+          setAuthState("open");
+          void loadData();
+        }}
+      />
+    );
+  }
 
   const totalLena = items
     .filter((i) => i.type === "lena")
@@ -60,8 +132,8 @@ export default function UdharPage() {
 
   const net = totalLena - totalDena;
 
-  const groupedByPerson = (list: typeof items) => {
-    const map = new Map<string, typeof items>();
+  const groupedByPerson = (list: UdharItem[]) => {
+    const map = new Map<string, UdharItem[]>();
     list.forEach((it) => {
       const key = (it.person_name || "").trim().toLowerCase();
       if (!map.has(key)) map.set(key, []);
@@ -74,7 +146,9 @@ export default function UdharPage() {
     if (!d) return "";
     try {
       return new Date(d).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
-    } catch { return d; }
+    } catch {
+      return d;
+    }
   };
 
   const filtered = items.filter((item) => {
@@ -86,38 +160,34 @@ export default function UdharPage() {
     return true;
   });
 
-  function openWhatsApp(item: UdharItem) {
-    const rem = getRemaining(item);
+  function openWhatsApp(item: UdharItem, totalRem: number) {
     const phone = (item.phone || "").replace(/\D/g, "");
     const num = phone.length === 10 ? `91${phone}` : phone;
     const msg =
       item.type === "lena"
-        ? `Namaste ${item.person_name}, yaad dilane ke liye message: ₹${rem.toLocaleString("en-IN")} udhar baki hai.${item.due_date ? ` Due date: ${item.due_date}.` : ""}`
-        : `Namaste ${item.person_name}, mera ₹${rem.toLocaleString("en-IN")} udhar baki hai.`;
-    window.open(`https://wa.me/${num}?text=${encodeURIComponent(msg)}`, "_blank");
+        ? `Namaste ${item.person_name}, yaad dilane ke liye message: ₹${totalRem.toLocaleString("en-IN")} udhar baki hai.${item.due_date ? ` Due date: ${item.due_date}.` : ""}`
+        : `Namaste ${item.person_name}, mera ₹${totalRem.toLocaleString("en-IN")} udhar baki hai.`;
+    window.open(`https://wa.me/${num}?text=${encodeURIComponent(msg)}`, "_blank", "noopener,noreferrer");
   }
 
+  const detailEntries = detailPersonKey
+    ? items.filter((it) => (it.person_name || "").trim().toLowerCase() === detailPersonKey)
+    : [];
+  const detailLead = detailEntries[0] ?? null;
+
   return (
-    <div className="min-h-screen text-slate-900">
-      <header className="sticky top-0 z-30 border-b border-white/70 bg-white/50 backdrop-blur-2xl shadow-sm">
-        <div className="mx-auto flex max-w-lg items-center justify-between px-4 py-3 sm:px-6">
-          <a href="/" className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#0b1120] text-xs font-extrabold tracking-tight text-white">
+    <div className="min-h-dvh pb-28 text-[#2B1A10]">
+      <header className="sticky top-0 z-30 fin-header px-4 py-3">
+        <div className="mx-auto flex max-w-lg items-center justify-between">
+          <Link href="/" className="flex items-center gap-2.5">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#FBF8F1] to-[#EADBC0] border border-[#CEBFA9] text-xs font-extrabold tracking-tight text-[#5A2F1F] shadow-sm">
               NF
             </div>
             <div className="leading-tight">
-              <div className="text-[15px] font-bold tracking-tight text-[#0b1120]">NasirFin</div>
-              <div className="text-[10px] font-medium text-slate-400">EMI & Udhar Ledger</div>
+              <div className="font-serif-lux text-base font-semibold tracking-tight text-[#2B1A10]">NasirFin</div>
+              <div className="text-[11px] font-medium text-[#6E5D4F]">Udhar Ledger</div>
             </div>
-          </a>
-
-          <nav className="hidden sm:flex items-center gap-0.5 rounded-full bg-slate-100 p-1">
-            <a href="/" className="px-4 py-1.5 rounded-full text-xs font-semibold text-slate-500 hover:text-slate-900 transition">Home</a>
-            <a href="/" className="px-4 py-1.5 rounded-full text-xs font-semibold text-slate-500 hover:text-slate-900 transition">Loans</a>
-            <a href="/" className="px-4 py-1.5 rounded-full text-xs font-semibold text-slate-500 hover:text-slate-900 transition">Closed</a>
-            <a href="/" className="px-4 py-1.5 rounded-full text-xs font-semibold text-slate-500 hover:text-slate-900 transition">Excel</a>
-            <a href="/udhar" className="px-4 py-1.5 rounded-full text-xs font-semibold bg-white text-[#0b1120] shadow-sm transition">Udhar</a>
-          </nav>
+          </Link>
 
           <button
             type="button"
@@ -125,7 +195,7 @@ export default function UdharPage() {
               setEditItem(null);
               setOpenNew(true);
             }}
-            className="inline-flex items-center gap-1.5 rounded-full bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700 shadow-sm transition"
+            className="inline-flex items-center gap-1.5 rounded-full fin-btn-primary px-4 py-2 text-xs font-semibold"
           >
             <Plus className="h-3.5 w-3.5" />
             Naya Udhar
@@ -133,29 +203,29 @@ export default function UdharPage() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-lg px-4 py-6 sm:px-6 space-y-5">
-        <div className="rounded-3xl liquid-glass-dark p-6 text-slate-900">
-          <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+      <main className="mx-auto max-w-lg px-4 py-5 space-y-5">
+        <div className="fin-hero p-6">
+          <div className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#9A7020]">
             Net Udhar Balance
           </div>
-          <div className={`mt-1 text-3xl font-bold tracking-tight ${net >= 0 ? "text-emerald-600" : "text-rose-600"}`}>
+          <div className={`font-serif-lux tabular mt-1 text-3xl font-semibold tracking-tight ${net >= 0 ? "text-[#166534]" : "text-[#9F2B2B]"}`}>
             {net >= 0 ? "+" : "-"}₹{Math.abs(net).toLocaleString("en-IN")}
           </div>
 
-          <div className="mt-5 grid grid-cols-2 gap-4 border-t border-slate-200/80 pt-4">
-            <div>
-              <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+          <div className="mt-5 grid grid-cols-2 gap-3 border-t border-[#CEBFA9]/70 pt-4">
+            <div className="rounded-2xl bg-[#FFFAF2]/70 border border-[#E2D8CB] p-3">
+              <div className="text-[10px] font-semibold uppercase tracking-wider text-[#6E5D4F]">
                 Lena Hai (Wapas Aayega)
               </div>
-              <div className="mt-0.5 text-lg font-bold text-emerald-600">
+              <div className="tabular mt-0.5 text-lg font-bold text-[#166534]">
                 ₹{totalLena.toLocaleString("en-IN")}
               </div>
             </div>
-            <div>
-              <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+            <div className="rounded-2xl bg-[#FFFAF2]/70 border border-[#E2D8CB] p-3">
+              <div className="text-[10px] font-semibold uppercase tracking-wider text-[#6E5D4F]">
                 Dena Hai (Dena Baki)
               </div>
-              <div className="mt-0.5 text-lg font-bold text-amber-600">
+              <div className="tabular mt-0.5 text-lg font-bold text-[#B45309]">
                 ₹{totalDena.toLocaleString("en-IN")}
               </div>
             </div>
@@ -176,9 +246,7 @@ export default function UdharPage() {
               type="button"
               onClick={() => setFilter(key)}
               className={`rounded-full px-4 py-1.5 text-xs font-semibold transition ${
-                filter === key
-                  ? "bg-blue-600 text-white shadow-md"
-                  : "liquid-pill text-slate-700 hover:text-slate-900"
+                filter === key ? "fin-pill-active" : "fin-pill"
               }`}
             >
               {label}
@@ -187,11 +255,11 @@ export default function UdharPage() {
         </div>
 
         {loading ? (
-          <div className="rounded-3xl liquid-glass p-8 text-center text-sm text-slate-500">
+          <div className="fin-card p-8 text-center text-sm text-[#6E5D4F]">
             Loading...
           </div>
         ) : filtered.length === 0 ? (
-          <div className="rounded-3xl liquid-glass p-8 text-center text-sm text-slate-600">
+          <div className="fin-card p-8 text-center text-sm text-[#6E5D4F]">
             Is category mein koi udhar entry nahi hai.
           </div>
         ) : (
@@ -202,49 +270,50 @@ export default function UdharPage() {
               const paid = group.reduce((acc, g) => acc + getPaid(g), 0);
               const totalAmt = group.reduce((acc, g) => acc + Number(g.amount || 0), 0);
               const entryCount = group.length;
+              const firstPayable = group.find((g) => getRemaining(g) > 0) || item;
+              const personKey = (item.person_name || "").trim().toLowerCase();
+
               return (
-                <div
-                  key={item.id}
-                  className="rounded-3xl liquid-glass p-5 transition hover:-translate-y-0.5"
-                >
+                <div key={item.id} className="fin-card fin-card-hover p-5">
                   <div className="flex items-start justify-between gap-3">
-                    <div>
-                      <div className="flex items-center gap-3">
-                        <span className="text-base font-bold text-slate-900">
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="text-base font-bold text-[#2B1A10]">
                           {item.person_name}
                         </span>
                         <span
                           className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase ${
                             item.type === "lena"
-                              ? "bg-emerald-50 text-emerald-700"
-                              : "bg-rose-50 text-rose-700"
+                              ? "bg-[#E7F3EB] text-[#166534] border border-[#C6E1CF]"
+                              : "bg-[#F7E9E6] text-[#9F2B2B] border border-[#E6C9C3]"
                           }`}
                         >
                           {item.type === "lena" ? "Lena Hai" : "Dena Hai"}
                         </span>
+                        {entryCount > 1 && (
+                          <span className="rounded-full px-2 py-0.5 text-[10px] font-semibold bg-[#EFE7DA] text-[#5A2F1F]">
+                            {entryCount} entries
+                          </span>
+                        )}
                       </div>
-                      {item.due_date && (
-                        <div className="mt-1 text-xs text-slate-500">
-                          Due: {item.due_date}
-                        </div>
-                      )}
+
+                      <p className="mt-1 text-xs text-[#6E5D4F]">
+                        Kab liya: {formatEntryDate(item.created_at) || "—"}
+                        {item.due_date ? ` · Due: ${item.due_date}` : ""}
+                      </p>
                       {item.notes && (
-                        <div className="mt-0.5 text-xs text-slate-500">
+                        <div className="mt-0.5 text-xs text-[#6E5D4F] truncate">
                           {item.notes}
-                <p className="mt-1 flex items-center gap-1.5 text-xs text-[#7A6B5D]">
-                  <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-                  <span>Kab liya: {new Date((item as any).created_at || (item as any).date || Date.now()).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })}</span>
-                </p>
                         </div>
                       )}
                     </div>
 
-                    <div className="text-right">
-                      <div className="text-lg font-bold text-slate-900">
+                    <div className="text-right shrink-0">
+                      <div className="tabular text-lg font-bold text-[#2B1A10]">
                         ₹{rem.toLocaleString("en-IN")}
                       </div>
-                      <div className="text-[11px] text-slate-400">
-                        of ₹{Number(item.amount).toLocaleString("en-IN")}
+                      <div className="tabular text-[11px] text-[#6E5D4F]">
+                        of ₹{totalAmt.toLocaleString("en-IN")}
                         {paid > 0 ? ` · ₹${paid.toLocaleString("en-IN")} paid` : ""}
                       </div>
                     </div>
@@ -254,8 +323,8 @@ export default function UdharPage() {
                     {rem > 0 && (
                       <button
                         type="button"
-                        onClick={() => setPayItem(item)}
-                        className="inline-flex items-center gap-1.5 rounded-full bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700 shadow-sm transition"
+                        onClick={() => setPayItem(firstPayable)}
+                        className="inline-flex items-center gap-1.5 rounded-full fin-btn-primary px-4 py-2 text-xs font-semibold"
                       >
                         <Wallet className="h-3.5 w-3.5" />
                         Add Payment
@@ -263,18 +332,18 @@ export default function UdharPage() {
                     )}
                     <button
                       type="button"
-                      onClick={() => setDetailItem(item)}
-                      className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition"
+                      onClick={() => setDetailPersonKey(personKey)}
+                      className="inline-flex items-center gap-1.5 rounded-full fin-btn-outline px-4 py-2 text-xs font-semibold"
                     >
-                      <FileText className="h-3.5 w-3.5 text-blue-600" />
+                      <FileText className="h-3.5 w-3.5 text-[#9A7020]" />
                       Details
                     </button>
                     <button
                       type="button"
-                      onClick={() => openWhatsApp(item)}
-                      className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition"
+                      onClick={() => openWhatsApp(item, rem)}
+                      className="inline-flex items-center gap-1.5 rounded-full fin-btn-outline px-4 py-2 text-xs font-semibold"
                     >
-                      <MessageCircle className="h-3.5 w-3.5 text-emerald-600" />
+                      <MessageCircle className="h-3.5 w-3.5 text-[#166534]" />
                       WhatsApp
                     </button>
                     <button
@@ -283,9 +352,9 @@ export default function UdharPage() {
                         setEditItem(item);
                         setOpenNew(true);
                       }}
-                      className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition"
+                      className="inline-flex items-center gap-1.5 rounded-full fin-btn-outline px-4 py-2 text-xs font-semibold"
                     >
-                      <Pencil className="h-3.5 w-3.5 text-slate-600" />
+                      <Pencil className="h-3.5 w-3.5 text-[#6E5D4F]" />
                       Edit
                     </button>
                   </div>
@@ -314,155 +383,166 @@ export default function UdharPage() {
         />
       )}
 
-      {detailItem && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/35 backdrop-blur-md p-4">
-          <div className="w-full max-w-lg rounded-3xl bg-white/95 backdrop-blur-xl border border-white shadow-2xl p-6 text-slate-900 max-h-[85vh] overflow-y-auto">
+      {detailLead && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#2B1A10]/35 backdrop-blur-[3px] p-4">
+          <div className="w-full max-w-lg rounded-3xl bg-[#FFFAF2] border border-[#E2D8CB] shadow-2xl p-6 text-[#2B1A10] max-h-[85vh] overflow-y-auto">
             <div className="flex items-start justify-between gap-3 mb-4">
               <div>
-                <h2 className="text-lg font-bold text-slate-900">
-                  {detailItem.person_name}
+                <h2 className="font-serif-lux text-xl font-semibold text-[#2B1A10]">
+                  {detailLead.person_name}
                 </h2>
                 <span
                   className={`mt-1 inline-block rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase ${
-                    detailItem.type === "lena"
-                      ? "bg-emerald-50 text-emerald-700"
-                      : "bg-rose-50 text-rose-700"
+                    detailLead.type === "lena"
+                      ? "bg-[#E7F3EB] text-[#166534]"
+                      : "bg-[#F7E9E6] text-[#9F2B2B]"
                   }`}
                 >
-                  {detailItem.type === "lena" ? "Lena Hai" : "Dena Hai"}
+                  {detailLead.type === "lena" ? "Lena Hai" : "Dena Hai"}
                 </span>
               </div>
               <button
                 type="button"
-                onClick={() => setDetailItem(null)}
-                className="h-8 w-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600"
+                onClick={() => setDetailPersonKey(null)}
+                className="h-9 w-9 rounded-full bg-[#F0E9DF] hover:bg-[#E5DCD0] flex items-center justify-center text-[#6E5D4F]"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
-            <div className="grid grid-cols-3 gap-2 rounded-2xl bg-slate-50 border border-slate-200/70 p-3 text-center mb-4">
-              <div>
-                <div className="text-[10px] font-semibold uppercase text-slate-500">Total</div>
-                <div className="text-sm font-bold text-slate-900">
-                  ₹{Number(detailItem.amount || 0).toLocaleString("en-IN")}
-                </div>
-              </div>
-              <div>
-                <div className="text-[10px] font-semibold uppercase text-slate-500">Paid</div>
-                <div className="text-sm font-bold text-emerald-600">
-                  ₹{getPaid(detailItem).toLocaleString("en-IN")}
-                </div>
-              </div>
-              <div>
-                <div className="text-[10px] font-semibold uppercase text-slate-500">Baki</div>
-                <div className="text-sm font-bold text-rose-600">
-                  ₹{getRemaining(detailItem).toLocaleString("en-IN")}
-                </div>
-              </div>
-            </div>
-
-            <div className="space-y-1.5 text-xs text-slate-600 mb-4 border-b border-slate-200/70 pb-3">
-              {detailItem.phone && <div><strong className="text-slate-800">Phone:</strong> {detailItem.phone}</div>}
-              {(() => {
-                const samePerson = items.filter(
-                  (it) => (it.person_name || "").trim().toLowerCase() === (detailItem.person_name || "").trim().toLowerCase()
-                );
-                if (samePerson.length <= 1) return null;
-                return (
-                  <div className="mt-3 pt-2 border-t border-slate-200/70 space-y-2">
-                    <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                      Saari Entries ({samePerson.length})
-                    </div>
-                    {samePerson.map((g) => (
-                      <div key={g.id} className="rounded-xl bg-slate-50/90 border border-slate-200/70 p-2.5 text-xs flex justify-between items-start gap-2">
-                        <div>
-                          <div className="font-semibold text-slate-800">
-                            {g.type === "lena" ? "Lena Hai" : "Dena Hai"} · ₹{Number(g.amount || 0).toLocaleString("en-IN")}
-                          </div>
-                          <div className="text-[11px] text-slate-500">
-                            {(g as any).created_at ? `Date: ${formatEntryDate((g as any).created_at)}` : ""}
-                            {g.due_date ? ` · Due: ${g.due_date}` : ""}
-                          </div>
-                          {(g as any).note && <div className="text-[11px] text-slate-600 mt-0.5">{(g as any).note}</div>}
-                        </div>
-                        <div className="text-right">
-                          <div className="font-bold text-slate-900">₹{getRemaining(g).toLocaleString("en-IN")}</div>
-                          <div className="text-[10px] text-slate-500">baki</div>
-                        </div>
+            {(() => {
+              const sumTotal = detailEntries.reduce((s, g) => s + Number(g.amount || 0), 0);
+              const sumPaid = detailEntries.reduce((s, g) => s + getPaid(g), 0);
+              const sumRem = detailEntries.reduce((s, g) => s + getRemaining(g), 0);
+              const allPays = detailEntries.flatMap((g) => getPayments(g));
+              return (
+                <>
+                  <div className="grid grid-cols-3 gap-2 rounded-2xl bg-[#FAF6EE] border border-[#E2D8CB] p-3 text-center mb-4">
+                    <div>
+                      <div className="text-[10px] font-semibold uppercase text-[#6E5D4F]">Total</div>
+                      <div className="tabular text-sm font-bold text-[#2B1A10]">
+                        ₹{sumTotal.toLocaleString("en-IN")}
                       </div>
-                    ))}
+                    </div>
+                    <div>
+                      <div className="text-[10px] font-semibold uppercase text-[#6E5D4F]">Paid</div>
+                      <div className="tabular text-sm font-bold text-[#166534]">
+                        ₹{sumPaid.toLocaleString("en-IN")}
+                      </div>
+                    </div>
+                    <div>
+                      <div className="text-[10px] font-semibold uppercase text-[#6E5D4F]">Baki</div>
+                      <div className="tabular text-sm font-bold text-[#9F2B2B]">
+                        ₹{sumRem.toLocaleString("en-IN")}
+                      </div>
+                    </div>
                   </div>
-                );
-              })()}
-              {detailItem.due_date && <div><strong className="text-slate-800">Due Date:</strong> {detailItem.due_date}</div>}
-              {detailItem.notes && <div><strong className="text-slate-800">Notes:</strong> {detailItem.notes}</div>}
-            </div>
 
-            <div>
-              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">
-                Payment History
-              </h3>
-              {getPayments(detailItem).length === 0 ? (
-                <div className="rounded-xl bg-slate-50 p-4 text-center text-xs text-slate-500">
-                  Abhi tak koi part payment add nahi hua hai.
-                </div>
-              ) : (
-                <div className="space-y-2">
-                  {getPayments(detailItem).map((pay: any, idx: number) => (
-                    <div
-                      key={pay.id || idx}
-                      className="flex items-center justify-between rounded-xl border border-slate-200/70 bg-white px-3.5 py-2.5"
-                    >
-                      <div>
-                        <div className="text-xs font-semibold text-slate-800">
-                          {pay.paid_date || pay.date || (pay.created_at ? String(pay.created_at).slice(0, 10) : "Payment")}
-                        </div>
-                        {pay.note && <div className="text-[11px] text-slate-500">{pay.note}</div>}
-                      </div>
-                      <div className="text-sm font-bold text-emerald-600">
-                        +₹{Number(pay.amount || 0).toLocaleString("en-IN")}
-                      </div>
+                  {detailLead.phone && (
+                    <div className="text-xs text-[#6E5D4F] mb-3">
+                      <strong className="text-[#2B1A10]">Phone:</strong> {detailLead.phone}
                     </div>
-                  ))}
-                </div>
-              )}
-            </div>
+                  )}
+
+                  <div className="space-y-2 mb-4 pb-3 border-b border-[#EDE5D9]">
+                    <div className="text-[11px] font-bold uppercase tracking-wider text-[#6E5D4F]">
+                      Saari Entries ({detailEntries.length})
+                    </div>
+                    {detailEntries.map((g) => {
+                      const gRem = getRemaining(g);
+                      return (
+                        <div key={g.id} className="rounded-xl bg-[#FAF6EE] border border-[#E2D8CB] p-3 text-xs flex justify-between items-center gap-2">
+                          <div className="min-w-0">
+                            <div className="font-semibold text-[#2B1A10]">
+                              {g.type === "lena" ? "Lena Hai" : "Dena Hai"} · ₹{Number(g.amount || 0).toLocaleString("en-IN")}
+                            </div>
+                            <div className="text-[11px] text-[#6E5D4F]">
+                              {g.created_at ? `Date: ${formatEntryDate(g.created_at)}` : ""}
+                              {g.due_date ? ` · Due: ${g.due_date}` : ""}
+                            </div>
+                            {g.notes && <div className="text-[11px] text-[#6E5D4F] mt-0.5">{g.notes}</div>}
+                          </div>
+                          <div className="flex items-center gap-2 shrink-0">
+                            <div className="text-right">
+                              <div className="tabular font-bold text-[#2B1A10]">₹{gRem.toLocaleString("en-IN")}</div>
+                              <div className="text-[10px] text-[#6E5D4F]">baki</div>
+                            </div>
+                            {gRem > 0 && (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setDetailPersonKey(null);
+                                  setPayItem(g);
+                                }}
+                                className="rounded-full fin-btn-primary px-2.5 py-1 text-[11px] font-semibold"
+                              >
+                                Pay
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  <div>
+                    <h3 className="text-xs font-bold uppercase tracking-wider text-[#6E5D4F] mb-2">
+                      Payment History
+                    </h3>
+                    {allPays.length === 0 ? (
+                      <div className="rounded-xl bg-[#FAF6EE] p-4 text-center text-xs text-[#6E5D4F]">
+                        Abhi tak koi part payment add nahi hua hai.
+                      </div>
+                    ) : (
+                      <div className="space-y-2">
+                        {allPays.map((pay, idx) => (
+                          <div
+                            key={pay.id || idx}
+                            className="flex items-center justify-between rounded-xl border border-[#E2D8CB] bg-[#FAF6EE] px-3.5 py-2.5"
+                          >
+                            <div>
+                              <div className="text-xs font-semibold text-[#2B1A10]">
+                                {pay.paid_date || (pay.created_at ? String(pay.created_at).slice(0, 10) : "Payment")}
+                              </div>
+                              {pay.note && <div className="text-[11px] text-[#6E5D4F]">{pay.note}</div>}
+                            </div>
+                            <div className="flex items-center gap-2.5">
+                              <div className="tabular text-sm font-bold text-[#166534]">
+                                +₹{Number(pay.amount || 0).toLocaleString("en-IN")}
+                              </div>
+                              {pay.id && (
+                                <button
+                                  type="button"
+                                  disabled={deletingPayId === pay.id}
+                                  onClick={() => handleUndoPayment(pay.id)}
+                                  title="Undo Payment"
+                                  className="p-1 rounded-full text-[#8C7A6B] hover:text-[#9F2B2B] hover:bg-[#F7E9E6] transition"
+                                >
+                                  <Trash2 className="h-3.5 w-3.5" />
+                                </button>
+                              )}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </>
+              );
+            })()}
 
             <button
               type="button"
-              onClick={() => setDetailItem(null)}
-              className="mt-5 w-full rounded-xl bg-blue-600 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 transition"
+              onClick={() => setDetailPersonKey(null)}
+              className="mt-5 w-full rounded-full fin-btn-primary py-2.5 text-sm font-semibold"
             >
               Close
             </button>
           </div>
         </div>
       )}
-    
-      {/* Floating Bottom Pill Navigation */}
-      <nav className="fin-bottom-nav">
-        <a href="/" className="flex flex-col items-center gap-0.5 px-3 py-1.5">
-          <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-          <span>Home</span>
-        </a>
-        <a href="/" className="flex flex-col items-center gap-0.5 px-3 py-1.5">
-          <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>
-          <span>Loans</span>
-        </a>
-        <a href="/" className="flex flex-col items-center gap-0.5 px-3 py-1.5">
-          <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-          <span>Closed</span>
-        </a>
-        <a href="/" className="flex flex-col items-center gap-0.5 px-3 py-1.5">
-          <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/><path d="M9 3v18"/></svg>
-          <span>Excel</span>
-        </a>
-        <a href="/udhar" className="active flex flex-col items-center gap-0.5 px-3 py-1.5">
-          <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M19 5c-1.5 0-2.8 1.4-3 2-3.5-1.5-11-.3-11 5 0 1.8 0 3 2 4.5V20h4v-2h3v2h4v-4c1-.5 1.7-1 2-2h2v-4h-2c0-1-.5-1.5-1-2"/><path d="M2 9.1C2.6 10.6 4.2 11 5.5 11"/></svg>
-          <span>Udhar</span>
-        </a>
-      </nav>
+
+      <BottomNav active="udhar" />
     </div>
   );
 }

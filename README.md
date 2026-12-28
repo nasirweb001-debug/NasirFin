@@ -1,12 +1,12 @@
-# NasirFin — Personal Loan & EMI Manager
+# NasirFin — Personal EMI, Udhar & Salary Ledger
 
-Clean, light-mode Liquid Glass PWA to manage monthly EMIs, active loans, closed loans, and Excel import/export — powered by **Next.js 15**, **Supabase**, **Tailwind CSS**, and **ExcelJS**.
+Warm Ivory & Champagne luxury PWA to manage monthly EMIs, Udhar entries, and **Personal Attendance & Automatic Salary** — powered by **Next.js 15**, **Supabase**, **Tailwind CSS**, and **ExcelJS**.
 
 ## Features
-- **4-Digit PIN Lock**: Server-side HMAC-SHA256 `HttpOnly` cookie auth (keeps `SUPABASE_SERVICE_ROLE_KEY` strictly server-side).
-- **Monthly Dashboard**: Current month Payable, Paid, and Pending KPIs + Overdue / Due in 7 days alerts.
-- **1-Tap Mark Paid + Auto-Close**: Marks EMI paid with today's date and automatically moves the loan to **Closed** once all installments are paid.
-- **Group Filtering**: Separate **Personal**, **Sayar H.**, or custom group tags in one tap.
+- **4-Digit PIN Lock**: Server-side HMAC-SHA256 `HttpOnly` cookie auth with brute-force rate limiting across Home, Loans, Udhar, Salary, and all API routes.
+- **Personal Attendance & Auto-Salary (`/attendance`)**: 1-tap Punch In/Out, interactive monthly calendar, automatic overtime/late-mark/PF/ESI calculations, advances/bonuses, payout verification, and printable monthly statement.
+- **Monthly EMI Dashboard**: Current month Payable, Paid, and Pending KPIs + Overdue alerts + 6-Month Cashflow forecast.
+- **Udhar Ledger (`/udhar`)**: Grouped person cards, Lena/Dena filters, part-payments with Undo, WhatsApp reminders, and PIN protection.
 - **Excel Import & Export**: Upload `.xlsx` sheets to load loans or download a formatted multi-sheet Excel backup (`Summary`, `Monthly Schedule`, `Closed EMIs`).
 - **EN / Hinglish Toggle**: Instant language switching saved in browser storage.
 - **PWA Ready**: Add to Home Screen on Android / tablet / iOS.
@@ -14,7 +14,7 @@ Clean, light-mode Liquid Glass PWA to manage monthly EMIs, active loans, closed 
 ## Setup (Supabase -> GitHub -> Vercel)
 
 ### 1. Supabase Database
-Your SQL schema is also included in `supabase/schema.sql`. Make sure it has been executed in your Supabase **SQL Editor**.
+Run your core `supabase/schema.sql` AND run [`supabase/attendance_schema.sql`](supabase/attendance_schema.sql) in your Supabase **SQL Editor** to enable permanent cloud sync for Personal Attendance & Salary.
 
 ### 2. GitHub Upload
 1. Create a new private repository named `nasirfin` on GitHub.

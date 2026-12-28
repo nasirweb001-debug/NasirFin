@@ -1,13 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
-import { createClient } from "@supabase/supabase-js";
-
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-);
+import { isAuthenticated } from "@/lib/auth";
+import { getSupabaseAdmin } from "@/lib/supabase";
 
 export async function GET() {
+  if (!(await isAuthenticated())) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
   try {
+    const supabase = getSupabaseAdmin();
     const { data, error } = await supabase
       .from("udhar_entries")
       .select("*, udhar_payments(*)")
@@ -15,43 +16,59 @@ export async function GET() {
 
     if (error) return NextResponse.json({ error: error.message }, { status: 400 });
     return NextResponse.json(data || []);
-  } catch (err: any) {
-    return NextResponse.json({ error: err.message || "Server error" }, { status: 500 });
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : "Server error";
+    return NextResponse.json({ error: message }, { status: 500 });
   }
 }
 
 export async function POST(req: NextRequest) {
+  if (!(await isAuthenticated())) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
   try {
     const body = await req.json();
-    const { person_name, phone, type, amount, due_date, notes } = body;
+    const person_name = String(body.person_name ?? "").trim();
+    const type = body.type === "dena" ? "dena" : body.type === "lena" ? "lena" : null;
+    const amount = Number(body.amount ?? 0);
+    const due_date = body.due_date ? String(body.due_date).trim() : null;
+    const phone = body.phone ? String(body.phone).trim() : null;
+    const notes = body.notes ? String(body.notes).trim() : null;
 
-    if (!person_name || !type || !amount) {
-      return NextResponse.json({ error: "person_name, type, and amount are required" }, { status: 400 });
+    if (!person_name || !type || !Number.isFinite(amount) || amount <= 0) {
+      return NextResponse.json({ error: "Valid person_name, type, and amount are required" }, { status: 400 });
     }
 
+    const supabase = getSupabaseAdmin();
     const { data, error } = await supabase
       .from("udhar_entries")
       .insert({
         person_name,
-        phone: phone || null,
+        phone,
         type,
-        amount: Number(amount),
+        amount,
         paid_amount: 0,
-        due_date: due_date || null,
+        due_date,
         status: "pending",
-        notes: notes || null,
+        notes,
       })
       .select()
       .single();
 
     if (error) return NextResponse.json({ error: error.message }, { status: 400 });
     return NextResponse.json(data, { status: 201 });
-  } catch (err: any) {
-    return NextResponse.json({ error: err.message || "Server error" }, { status: 500 });
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : "Server error";
+    return NextResponse.json({ error: message }, { status: 500 });
   }
 }
 
 export async function PATCH(req: NextRequest) {
+  if (!(await isAuthenticated())) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
   try {
     const body = await req.json();
     const { id, type, person_name, amount, due_date, phone, notes } = body;
@@ -59,10 +76,29 @@ export async function PATCH(req: NextRequest) {
       return NextResponse.json({ error: "Missing entry id" }, { status: 400 });
     }
 
+    const supabase = getSupabaseAdmin();
+    const { data: existing, error: fetchErr } = await supabase
+      .from("udhar_entries")
+      .select("amount, paid_amount")
+      .eq("id", id)
+      .single();
+
+    if (fetchErr || !existing) {
+      return NextResponse.json({ error: "Entry not found" }, { status: 404 });
+    }
+
     const updates: Record<string, unknown> = {};
-    if (type !== undefined) updates.type = type;
-    if (person_name !== undefined) updates.person_name = person_name;
-    if (amount !== undefined) updates.amount = Number(amount);
+    if (type === "lena" || type === "dena") updates.type = type;
+    if (person_name !== undefined) updates.person_name = String(person_name).trim();
+    if (amount !== undefined) {
+      const nextAmount = Number(amount);
+      if (!Number.isFinite(nextAmount) || nextAmount <= 0) {
+        return NextResponse.json({ error: "Amount must be greater than zero" }, { status: 400 });
+      }
+      updates.amount = nextAmount;
+      const paidAmt = Number(existing.paid_amount || 0);
+      updates.status = paidAmt >= nextAmount ? "settled" : "pending";
+    }
     if (due_date !== undefined) updates.due_date = due_date || null;
     if (phone !== undefined) updates.phone = phone || null;
     if (notes !== undefined) updates.notes = notes || null;
@@ -83,6 +119,10 @@ export async function PATCH(req: NextRequest) {
 }
 
 export async function DELETE(req: NextRequest) {
+  if (!(await isAuthenticated())) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
   try {
     const { searchParams } = new URL(req.url);
     const id = searchParams.get("id");
@@ -90,10 +130,8 @@ export async function DELETE(req: NextRequest) {
       return NextResponse.json({ error: "Missing entry id" }, { status: 400 });
     }
 
-    const { error } = await supabase
-      .from("udhar_entries")
-      .delete()
-      .eq("id", id);
+    const supabase = getSupabaseAdmin();
+    const { error } = await supabase.from("udhar_entries").delete().eq("id", id);
 
     if (error) return NextResponse.json({ error: error.message }, { status: 500 });
     return NextResponse.json({ success: true });

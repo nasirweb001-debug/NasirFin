@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { isAuthenticated } from "@/lib/auth";
 import { getSupabaseAdmin } from "@/lib/supabase";
-import { addMonthsToDateStr } from "@/lib/format";
+import { addMonthsToDateStr, getIndiaTodayIso } from "@/lib/format";
 
 function extractErrMessage(err: unknown, fallback: string): string {
   if (err && typeof err === "object" && "message" in err) {
@@ -99,7 +99,7 @@ export async function POST(request: Request) {
 
     const total_amount = Math.round(emi_amount * total_installments * 100) / 100;
     const status = already_paid >= total_installments ? "Closed" : "Active";
-    const todayIso = new Date().toISOString().split("T")[0];
+    const todayIso = getIndiaTodayIso();
 
     const supabase = getSupabaseAdmin();
     const { data: loan, error: loanErr } = await supabase

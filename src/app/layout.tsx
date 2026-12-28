@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "NasirFin — EMI & Udhar Ledger",
-  description: "Personal finance, EMI, and Udhar tracker",
+  title: "NasirFin — EMI, Udhar & Salary Ledger",
+  description: "Personal luxury finance, EMI, Udhar, and attendance salary tracker",
+  manifest: "/manifest.json",
 };
 
 export default function RootLayout({
@@ -13,7 +14,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <body className="bg-[#f4f6f9] text-slate-900 antialiased">
+      <body className="antialiased pb-24">
         {children}
       </body>
     </html>

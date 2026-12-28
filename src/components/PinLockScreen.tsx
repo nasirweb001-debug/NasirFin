@@ -27,8 +27,9 @@ export default function PinLockScreen({ lang, onToggleLang, onUnlocked }: Props)
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ pin: code }),
       });
+      const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        setError(t.pinError);
+        setError(res.status === 429 && data.error ? data.error : t.pinError);
         setPin("");
         return;
       }
@@ -61,23 +62,23 @@ export default function PinLockScreen({ lang, onToggleLang, onUnlocked }: Props)
 
   return (
     <div className="min-h-dvh flex items-center justify-center p-5">
-      <div className="fin-card w-full max-w-[340px] rounded-[28px] p-7 text-center">
-        <div className="flex justify-end mb-1">
+      <div className="fin-card w-full max-w-[350px] p-7 text-center">
+        <div className="flex justify-end mb-2">
           <button
             type="button"
             onClick={onToggleLang}
-            className="fin-pill px-2.5 py-1 rounded-full text-[11px] font-semibold text-slate-600 hover:text-slate-900 transition"
+            className="fin-pill px-3 py-1 rounded-full text-[11px] font-semibold transition"
           >
             {lang === "en" ? "EN" : "HI"}
           </button>
         </div>
 
-        <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#0b1120] text-white shadow-sm">
+        <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-[#FBF8F1] to-[#EADBC0] border border-[#CEBFA9] text-[#5A2F1F] shadow-sm">
           <Lock className="h-5 w-5" />
         </div>
 
-        <h1 className="text-xl font-bold tracking-tight text-[#0b1120]">{t.appName}</h1>
-        <p className="mt-1 text-xs font-medium text-slate-500">{t.pinSubtitle}</p>
+        <h1 className="font-serif-lux text-2xl font-semibold tracking-tight text-[#2B1A10]">{t.appName}</h1>
+        <p className="mt-1 text-xs font-medium text-[#6E5D4F]">{t.pinSubtitle}</p>
 
         <div className="my-7 flex items-center justify-center gap-4">
           {[0, 1, 2, 3].map((idx) => (
@@ -85,15 +86,15 @@ export default function PinLockScreen({ lang, onToggleLang, onUnlocked }: Props)
               key={idx}
               className={`h-3.5 w-3.5 rounded-full transition-all duration-150 ${
                 pin.length > idx
-                  ? "bg-[#0b1120] scale-110"
-                  : "bg-slate-200"
+                  ? "bg-[#5A2F1F] scale-110"
+                  : "bg-[#E2D8CB]"
               }`}
             />
           ))}
         </div>
 
         {error && (
-          <p className="mb-4 text-xs font-semibold text-rose-600">{error}</p>
+          <p className="mb-4 text-xs font-semibold text-[#9F2B2B]">{error}</p>
         )}
 
         <div className="grid grid-cols-3 gap-2.5">
@@ -103,7 +104,7 @@ export default function PinLockScreen({ lang, onToggleLang, onUnlocked }: Props)
               type="button"
               onClick={() => handleDigit(k)}
               disabled={busy}
-              className="tabular h-14 rounded-2xl bg-slate-50/90 border border-slate-200/70 text-xl font-semibold text-[#0b1120] active:scale-95 active:bg-slate-200/70 hover:bg-slate-100 transition"
+              className="tabular h-14 rounded-2xl bg-[#FAF6EE] border border-[#E2D8CB] text-xl font-semibold text-[#2B1A10] active:scale-95 active:bg-[#EAE1D5] hover:bg-[#F2ECE2] transition"
             >
               {k}
             </button>
@@ -113,7 +114,7 @@ export default function PinLockScreen({ lang, onToggleLang, onUnlocked }: Props)
             type="button"
             onClick={() => handleDigit("0")}
             disabled={busy}
-            className="tabular h-14 rounded-2xl bg-slate-50/90 border border-slate-200/70 text-xl font-semibold text-[#0b1120] active:scale-95 active:bg-slate-200/70 hover:bg-slate-100 transition"
+            className="tabular h-14 rounded-2xl bg-[#FAF6EE] border border-[#E2D8CB] text-xl font-semibold text-[#2B1A10] active:scale-95 active:bg-[#EAE1D5] hover:bg-[#F2ECE2] transition"
           >
             0
           </button>
@@ -122,7 +123,7 @@ export default function PinLockScreen({ lang, onToggleLang, onUnlocked }: Props)
             onClick={handleBackspace}
             disabled={busy}
             aria-label="Backspace"
-            className="h-14 rounded-2xl flex items-center justify-center text-slate-500 active:scale-95 hover:bg-slate-100 hover:text-slate-900 transition"
+            className="h-14 rounded-2xl flex items-center justify-center text-[#6E5D4F] active:scale-95 hover:bg-[#FAF6EE] hover:text-[#2B1A10] transition"
           >
             <Delete className="h-5 w-5" />
           </button>
