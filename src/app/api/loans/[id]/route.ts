@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { isAuthenticated } from "@/lib/auth";
 import { getSupabaseAdmin } from "@/lib/supabase";
+import { getIndiaTodayIso } from "@/lib/format";
 
 export async function PATCH(
   request: Request,
@@ -21,7 +22,7 @@ export async function PATCH(
     if (body.notes !== undefined) updates.notes = body.notes ? String(body.notes).trim() : null;
     if (body.status === "Closed" || body.status === "Active") {
       updates.status = body.status;
-      updates.closed_date = body.status === "Closed" ? new Date().toISOString().split("T")[0] : null;
+      updates.closed_date = body.status === "Closed" ? getIndiaTodayIso() : null;
     }
 
     const supabase = getSupabaseAdmin();

@@ -183,7 +183,10 @@ export async function POST(request: Request) {
       const { error: emiErr } = await supabase.from("emi_installments").insert(
         rowsToInsert.map((r) => ({ ...r, loan_id: loan.id }))
       );
-      if (emiErr) throw emiErr;
+      if (emiErr) {
+        await supabase.from("loans").delete().eq("id", loan.id);
+        throw emiErr;
+      }
 
       importedLoans += 1;
       importedEmis += rowsToInsert.length;

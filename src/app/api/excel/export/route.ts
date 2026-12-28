@@ -2,6 +2,7 @@ import ExcelJS from "exceljs";
 import { NextResponse } from "next/server";
 import { isAuthenticated } from "@/lib/auth";
 import { getSupabaseAdmin } from "@/lib/supabase";
+import { getIndiaTodayIso } from "@/lib/format";
 
 export async function GET() {
   if (!(await isAuthenticated())) {
@@ -114,7 +115,7 @@ export async function GET() {
     }
 
     const buffer = await wb.xlsx.writeBuffer();
-    const fileDate = new Date().toISOString().split("T")[0];
+    const fileDate = getIndiaTodayIso();
 
     return new NextResponse(buffer, {
       status: 200,

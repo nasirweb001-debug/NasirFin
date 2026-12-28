@@ -9,11 +9,28 @@ const config: Config = {
   theme: {
     extend: {
       fontFamily: {
-        sans: ["var(--font-plus-jakarta)", "system-ui", "-apple-system", "sans-serif"],
+        sans: [
+          "-apple-system",
+          "BlinkMacSystemFont",
+          "SF Pro Display",
+          "Segoe UI",
+          "system-ui",
+          "sans-serif",
+        ],
+        serif: [
+          "Iowan Old Style",
+          "Palatino Linotype",
+          "Book Antiqua",
+          "Palatino",
+          "Georgia",
+          "serif",
+        ],
       },
       colors: {
-        ink: "#0b1120",
-        canvas: "#f4f5f7",
+        ink: "#2B1A10",
+        canvas: "#F6F1EA",
+        cocoa: "#5A2F1F",
+        gold: "#9A7020",
       },
     },
   },
